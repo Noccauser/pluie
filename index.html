@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pluie de touches</title>
+<meta name="claude:search" content="Jeu pour apprendre des morceaux au piano : la tablette se pose sur le pupitre et des touches tombent juste au-dessus des vraies touches du piano, comme dans un jeu de tuiles musicales. On calibre l'écran de Do à Si, on choisit un air connu, on joue au tempo ou à son rythme, avec écoute au micro. Un ou deux téléphones posés à gauche peuvent afficher les accords de la main gauche, synchronisés. Fond rouge feutre, tuiles ivoire et noires.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pluie de touches">
+<meta name="theme-color" content="#17110f">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&family=Figtree:wght@500;700;800&display=swap">
+<style>
+/* Couleurs du piano : feutre rouge, ivoire, laque noire. Jaune = la touche à jouer. */
+:root{--felt:#b01f2b;--felt2:#8f1420;--ivory:#fbf3df;--ink:#17110f;--go:#ffd21f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%}
+body{margin:0;background:var(--felt);color:var(--ivory);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+body.fixe{position:fixed;inset:0;overflow:hidden;touch-action:none}
+h1,h2{font-family:Federo,Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:700 17px/1.1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--ivory);border:0;border-radius:10px;min-height:48px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+button.noir{background:var(--ink);color:var(--ivory)}
+button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+#accueil{min-height:100%;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.haut{position:relative;height:min(46vh,380px);overflow:hidden;background:var(--felt2)}
+.haut svg{position:absolute;inset:0;width:100%;height:100%}
+.haut .txt{position:absolute;left:0;right:0;bottom:0;padding:22px max(24px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;background:var(--ink)}
+.haut h1{font-size:clamp(34px,6vw,54px)}
+.haut p{margin:6px 0 0;max-width:46ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;padding:22px max(24px,env(safe-area-inset-left))}
+#liste button{display:block;text-align:left;padding:14px 16px 20px;border-radius:4px 4px 12px 12px;box-shadow:inset 0 -9px 0 #e2d5b6;min-height:142px}
+#liste b{display:block;font:400 24px/1.1 Federo,Figtree,sans-serif}
+#liste small{display:block;font:500 15px/1.3 Figtree,sans-serif;margin-top:4px;color:#5b4a3c}
+#liste svg{display:block;width:100%;height:42px;margin-top:10px}
+.ver{padding:0 max(24px,env(safe-area-inset-left));font-size:14px;opacity:.85}
+</style>
+<style>
+#qr{position:fixed;inset:0;z-index:5;background:#17110fcc}
+#qr .code svg{display:block;width:min(46vh,300px);height:auto;margin:0 auto 14px}
+#qr .et{font-weight:700;min-height:1.5em}
+</style>
+<main id="accueil">
+  <header class="haut">
+    <svg id="deco" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+    <div class="txt">
+      <div><h1>Pluie de touches</h1><p>Pose la tablette sur le pupitre. Quand une tuile arrive en bas, joue la touche juste en dessous.</p></div>
+      <div class="acts"><button id="bCal">Calibrer le piano</button><button id="bGauche">Main gauche (accords)</button><button id="bFull" hidden>Plein écran</button><claude-share></claude-share></div>
+    </div>
+  </header>
+  <section id="liste" aria-label="Morceaux"></section>
+  <div class="ver" id="ver"></div>
+</main>
+<div id="qr" hidden><div class="carte"><h2>Relier les téléphones</h2><p>Scanne ce code avec l'appareil photo de chaque téléphone.</p><div class="code" id="qrImg"></div><p class="et" id="qrEt"></p><div class="acts"><button class="jaune" id="qrOk">Fermer</button></div></div></div>
+
+<style>
+#scene{position:fixed;inset:0;background:var(--felt)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.barre{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:var(--ink)}
+.rang{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rang strong{font:400 22px/1.1 Federo,Figtree,sans-serif;flex:1 1 110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.barre button{padding:8px 13px;font-size:16px;min-height:44px}
+.grp{display:flex;align-items:center;gap:2px}.grp button{border-radius:0}.grp button:first-child{border-radius:10px 0 0 10px}.grp button:last-child{border-radius:0 10px 10px 0}
+#relie{color:var(--go);font-weight:700;font-size:15px;white-space:nowrap}#gTitre{font-size:26px}
+#choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#choix button{padding:12px 6px;display:grid;gap:8px;justify-items:center;font-size:16px}#choix svg{width:100%;max-width:120px}
+@media(max-width:500px){#gTitre{order:-1;flex:1 0 100%;text-align:center;font-size:30px;padding:2px 0 4px}#barG button{flex:1;padding:8px 4px}.carte{padding:20px 16px 26px}.carte h2{font-size:30px}}
+#vit{min-width:58px;text-align:center;font-weight:700}
+#phr{display:flex;gap:4px;margin-top:4px}
+#phr button{flex:1;background:none;padding:10px 0;min-height:32px;border-radius:4px}
+#phr i{display:block;height:9px;border-radius:5px;background:#6b5a52;overflow:hidden}
+#phr i::after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--go)}
+@media(max-height:430px){.barre button{padding:6px 10px;font-size:14px;min-height:40px}.rang{gap:6px}#titre,#relie{display:none}#bRet{margin-right:auto}#phr button{padding:5px 0;min-height:22px}#cal p{font-size:15px;line-height:1.25}#cal h2{display:none}}
+#info{position:absolute;left:50%;transform:translateX(-50%);max-width:92vw;background:var(--ink);color:var(--ivory);padding:9px 18px;border-radius:24px;font-weight:700;text-align:center;pointer-events:none}
+.carte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,480px);background:var(--ivory);color:var(--ink);padding:26px;border-radius:6px 6px 18px 18px;box-shadow:inset 0 -10px 0 #e2d5b6,0 20px 50px #0007;text-align:center}
+.carte h2{font-size:36px}.carte p{margin:10px 0 18px}.carte .acts{justify-content:center}.carte button:not(.jaune){background:var(--ink);color:var(--ivory)}.carte #choix button{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+#cal{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 20px 14px;background:var(--ink);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+#cal h2{font-size:28px}#cal p{margin:4px 0 0;max-width:62ch}
+#cal .acts{align-items:center}#cal .acts span{font-weight:700;margin-right:2px}
+</style>
+<div id="scene" hidden>
+  <canvas id="cv"></canvas><div id="sab" style="position:absolute;height:env(safe-area-inset-bottom);visibility:hidden"></div>
+  <div class="barre" id="barre">
+    <div class="rang">
+      <button id="bRet">Morceaux</button><strong id="titre"></strong><span id="relie" hidden></span>
+      <button id="bPause">Pause</button><button id="bBoucle" aria-pressed="false">Boucle</button>
+      <div class="grp" aria-label="Vitesse"><button id="bMoins" aria-label="Moins vite">−</button><span id="vit"></span><button id="bPlus" aria-label="Plus vite">+</button></div>
+      <div class="grp"><button id="mDef">Défile</button><button id="mAtt">M'attend</button></div>
+      <button id="bSon">Son</button><button id="bMic" aria-pressed="false">Micro</button>
+    </div>
+    <div id="phr" aria-label="Phrases du morceau"></div>
+  </div>
+  <div class="barre" id="barG" hidden><div class="rang"><button id="gRet">Retour</button><strong id="gTitre"></strong><button id="gNb"></button><button id="gPlace">Place</button><button id="gCal">Calibrer</button></div></div>
+  <div class="carte" id="places" hidden><h2>Où est ce téléphone ?</h2><p>Les téléphones se posent debout, à gauche de l'iPad.</p>
+    <div id="choix"><button data-pl="G"></button><button data-pl="D"></button><button data-pl="seul"></button></div></div>
+  <div id="info" role="status" hidden></div>
+  <div class="carte" id="fin" hidden><h2>Bravo !</h2><p id="finTxt"></p><div class="acts"><button class="jaune" id="fRe">Rejouer</button><button id="fVite">Plus vite</button><button id="fRet">Morceaux</button></div></div>
+  <div id="cal" hidden>
+    <div><h2>Calibrer le piano</h2><p id="calTxt"></p></div>
+    <div class="acts">
+      <span id="calDeb">Do</span><div class="grp"><button data-n="a-1" aria-label="Barre Do vers la gauche">◀</button><button data-n="a1" aria-label="Barre Do vers la droite">▶</button></div>
+      <span id="calFin">Si</span><div class="grp"><button data-n="b-1" aria-label="Barre de fin vers la gauche">◀</button><button data-n="b1" aria-label="Barre de fin vers la droite">▶</button></div>
+      <button class="jaune" id="calOk">C'est aligné</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VERSION='v1.2';
+
+/* ---------- LES MORCEAUX ----------
+   note:durée en temps (sans durée = 1). r = silence. | = nouvelle phrase. */
+const A='C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2', B='G4 G4 F4 F4 E4 E4 D4:2';
+const SAPIN='C4:.5 F4:.75 F4:.25 F4:1.5 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A4:.5 A#4 E4 G4 F4 r:.5';
+const CLAIR='C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4', TABAC='C4 D4 E4 C4 D4:2 D4 E4 F4:2 F4:2 E4:2 E4:2 | C4 D4 E4 C4 D4:2 D4 E4 F4:2 G4:2 C4:4';
+const AVI='C4 C4 C4:2 D4 D4 D4:2 E4 F4 G4 C4';
+const MONDE='E4:1.5 G4:.5 G4:2 E4:1.5 D4:.5 C4:2 D4 E4 G4:1.5 E4:.5 D4:4 | E4:1.5 G4:.5 G4:2 E4:1.5 D4:.5 C4:2 D4 E4 D4:1.5 C4:.5 C4:4';
+const MORCEAUX=[
+ {id:'anniv',t:'Joyeux anniversaire',niv:'Facile',bpm:100,n:'C4:.75 C4:.25 D4 C4 F4 E4:2 | C4:.75 C4:.25 D4 C4 G4 F4:2 | C4:.75 C4:.25 C5 A4 F4 E4 D4 | A#4:.75 A#4:.25 A4 F4 G4 F4:2'},
+ {id:'clair',t:'Au clair de la lune',niv:'Facile',bpm:112,n:CLAIR+' | '+CLAIR+' | D4 D4 D4 D4 A3:2 A3:2 D4 C4 B3 A3 G3:4 | '+CLAIR},
+ {id:'joie',t:'Hymne à la joie',niv:'Facile',bpm:112,n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 | E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 | D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G4:2 | E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2'},
+ {id:'maman',t:'Ah ! vous dirai-je, maman',niv:'Facile',bpm:104,n:A+' | '+B+' '+B+' | '+A},
+ {id:'tabac',t:"J'ai du bon tabac",niv:'Facile',bpm:138,n:TABAC+' | G4:2 G4 F4 E4:2 D4 E4 F4:2 G4:2 D4:4 | G4:2 G4 F4 E4:2 D4 E4 F4:2 G4:2 D4:4 | '+TABAC},
+ {id:'jacques',t:'Frère Jacques',niv:'Facile',bpm:108,n:'C4 D4 E4 C4 C4 D4 E4 C4 | E4 F4 G4:2 E4 F4 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 G3 C4:2 C4 G3 C4:2'},
+ {id:'vent',t:'Vive le vent (refrain)',niv:'Facile',bpm:138,n:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 | F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2 | E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 | F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4'},
+ {id:'saints',t:'When the Saints',niv:'Facile',bpm:138,n:'C4 E4 F4 G4:4 r C4 E4 F4 G4:4 | r C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4 | r E4 E4 D4 C4:3 C4 E4:2 G4 G4 F4:4 | r:2 E4 F4 G4:2 E4:2 C4:2 D4:2 C4:4'},
+ {id:'avignon',t:"Sur le pont d'Avignon",niv:'Moyen',bpm:116,n:AVI+' B3 C4 D4 G3 | '+AVI+' D4 B3 C4:2'},
+ {id:'monde',t:'Symphonie du Nouveau Monde',niv:'Moyen',bpm:72,n:MONDE+' | A4:1.5 C5:.5 C5:2 B4 G4 A4:2 A4 C5 B4 G4 A4:4 | '+MONDE},
+ {id:'grace',t:'Amazing Grace',niv:'Moyen',bpm:84,n:'C4 F4:2 A4:.5 F4:.5 A4:2 G4 F4:2 D4 C4:2 | C4 F4:2 A4:.5 F4:.5 A4:2 G4 C5:5 | A4 C5:2 A4:.5 F4:.5 A4:2 G4 F4:2 D4 C4:2 | C4 F4:2 A4:.5 F4:.5 A4:2 G4 F4:5'},
+ {id:'sapin',t:'Mon beau sapin',niv:'Moyen',bpm:88,n:SAPIN+' | '+SAPIN+' | C5:.5 C5:.5 A4:.5 D5:1.5 C5:.5 C5:.5 A#4:.5 A#4:1.5 A#4:.5 A#4:.5 G4:.5 C5:1.5 A#4:.5 A#4:.5 A4:.5 A4:1.5 | '+SAPIN},
+ {id:'wish',t:'We Wish You a Merry Christmas',niv:'Moyen',bpm:132,n:'C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 A4 A4:.5 A#4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2 | C4 F4 F4 F4 E4:2 E4 F4 E4 D4 C4:2 | G4 A4 G4 F4 C5 C4 C4:.5 C4:.5 D4 G4 E4 F4:2'},
+ {id:'canon',t:'Canon de Pachelbel',niv:'Moyen',bpm:84,n:'E5:2 D5:2 C5:2 B4:2 A4:2 G4:2 A4:2 B4:2 | C5:2 B4:2 A4:2 G4:2 F4:2 E4:2 F4:2 D4:2 | C4 E4 G4 F4 E4 C4 E4 D4 C4 E4 G4 A4 F4 A4 G4 F4 C4:4'},
+ {id:'elise',t:'Lettre à Élise (début)',niv:'Corsé',bpm:126,n:'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 E4:.5 G#4:.5 B4:.5 C5 r:.5 E4:.5 | E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 E4:.5 C5:.5 B4:.5 A4:2'}
+];
+/* ---------- LES ACCORDS (main gauche) ----------
+   accord:durée. m = mineur, 7 = septième, r = rien. Mêmes phrases que la mélodie. */
+const JOIE='C:4 G7:4 C:4 G7:2 C:2', AMAMAN='C:4 F:2 C:2 F:2 C:2 G7:2 C:2', ASAPIN='r:.5 F:3 F:3 C7:3 F:2.5', ACLAIR='C:4 C:2 G7:2 C:2 G7:2 C:4', ATABAC='C:4 G7:4 G7:4 C:4 | C:4 G7:4 F:2 G7:2 C:4', AMONDE='C:4 C:4 G7:2 C:2 G7:4 | C:4 C:4 G7:4 C:4', ACANON='C:2 G:2 Am:2 Em:2 F:2 C:2 F:2 G:2';
+const ACCORDS={
+ anniv:'r F:3 C7:2 | C7:4 F:2 | F:4 A#:2 | A#:1 F:2 C7:1 F:2',
+ clair:ACLAIR+' | '+ACLAIR+' | G:4 D7:4 G:2 D7:2 G:4 | '+ACLAIR,
+ joie:'C:4 G7:4 C:4 G7:4 | '+JOIE+' | G7:2 C:2 G7:2 C:2 G7:2 C:2 D7:2 G:2 | '+JOIE,
+ maman:AMAMAN+' | C:2 F:2 C:2 G7:2 C:2 F:2 C:2 G7:2 | '+AMAMAN,
+ tabac:ATABAC+' | G7:4 C:4 F:2 C:2 G7:4 | G7:4 C:4 F:2 C:2 G7:4 | '+ATABAC,
+ jacques:'C:4 C:4 | C:4 C:4 | C:4 C:4 | C:1 G7:1 C:2 C:1 G7:1 C:2',
+ vent:'C:4 C:4 C:4 C:4 | F:4 C:4 D7:4 G7:4 | C:4 C:4 C:4 C:4 | F:4 C:4 G7:4 C:4',
+ saints:'r:3 C:4 C:4 C:4 | C:4 C:4 C:4 G7:4 | C:4 C:4 C7:4 F:4 | F:4 C:4 C:2 G7:2 C:4',
+ avignon:'C:4 G7:4 C:4 G7:4 | '+JOIE,
+ monde:AMONDE+' | Am:4 Em:2 Am:2 Am:2 Em:2 Am:4 | '+AMONDE,
+ grace:'r F:3 F:3 A#:3 F:2 | F:4 F:3 C7:5 | F:4 F:3 A#:3 F:2 | F:4 F:2 C7:1 F:5',
+ sapin:ASAPIN+' | '+ASAPIN+' | r:.5 F:3 Gm:3 C7:3 F:2.5 | '+ASAPIN,
+ wish:'r F:3 A#:3 G7:3 C:2 | C7:1 A7:3 Dm:3 A#:1 C7:2 F:2 | C7:1 F:3 C:3 G7:3 C:2 | C7:1 F:3 C7:3 A#:1 C7:2 F:2',
+ canon:ACANON+' | '+ACANON+' | '+ACANON+' C:4',
+ elise:'r:4 Am:3 E:3 Am:2 | r:4 Am:3 E:3 Am:2'
+};
+const FORME={'':[0,4,7],m:[0,3,7],7:[0,4,10,7]};   // du plus important au moins important
+const LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const NOM=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
+const NOIR=[0,1,0,1,0,0,1,0,1,0,1,0], RANG=[0,0,1,1,2,3,3,4,4,5,5,6], DEC=[0,-.08,0,.08,0,0,-.12,0,0,0,.12,0];
+const pcOf=m=>((m%12)+12)%12;
+for(const s of MORCEAUX){
+  s.notes=[];s.phr=[0];let t=0;
+  for(const k of s.n.trim().split(/\s+/)){
+    if(k==='|'){s.phr.push(t);continue}
+    const [a,d]=k.split(':'),du=d?+d:1;
+    if(a!=='r')s.notes.push({t,d:du,m:12*(+a.slice(-1)+1)+LET[a[0]]+(a[1]==='#'?1:0),p:s.phr.length-1});
+    t+=du;
+  }
+  s.fin=t;
+  s.acc=[];s.accPhr=[0];t=0;
+  for(const k of ACCORDS[s.id].split(/\s+/)){
+    if(k==='|'){s.accPhr.push(t);continue}
+    const [a,d]=k.split(':'),du=d?+d:1;
+    if(a!=='r'){const x=a.match(/^([A-G])(#?)(m|7)?$/);s.acc.push({t,d:du,f:LET[x[1]]+(x[2]?1:0),q:x[3]||''})}
+    t+=du;
+  }
+  s.accFin=t;
+}
+const nomAcc=(a,d)=>NOM[pcOf(a.f+d)]+(a.q==='m'?' mineur':a.q?' 7':'');
+
+/* ---------- MÉMOIRE ---------- */
+const lire=(k,d)=>{try{const v=localStorage.getItem('pluie.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem('pluie.'+k,JSON.stringify(v))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+/* ---------- CALIBRAGE : l = bord gauche du Do, w = largeur d'une touche blanche ---------- */
+let W=innerWidth,H=innerHeight,cals=lire('cal',{}),cal;
+const petit=()=>Math.min(screen.width,screen.height)<500;
+const w0=()=>petit()?141:122;                       // vraie touche ≈ 23,5 mm
+let gauche=false,place=lire('place',null);            // téléphone main gauche : 'G' (Do Ré Mi), 'D' (Fa Sol La) ou 'seul'
+const dep=()=>gauche&&place==='D'?3:0;               // 1re touche blanche visée par le calibrage : Do ou Fa
+const kCal=()=>gauche&&place!=='seul'?W+(place||''):W;
+const BL=[0,2,4,5,7,9,11],xa=()=>cal.l+dep()*cal.w,xb=()=>xa()+nbCal()*cal.w;
+const nbCal=()=>Math.max(2,Math.min(7,Math.floor((W-4)/w0()))); // 7 touches = Do à Si
+function chargeCal(){const w=Math.min(w0(),(W-16)/nbCal());cal=cals[kCal()]||{l:8-dep()*w,w}}
+function touche(m){                                  // position d'une note à l'écran
+  const r=m-60,o=Math.floor(r/12),p=pcOf(r),n=NOIR[p],b=o*7+RANG[p];
+  if(!n)return{x:cal.l+b*cal.w,w:cal.w,n:0};
+  const w=cal.w*.6;return{x:cal.l+(b+1+DEC[p])*cal.w-w/2,w,n:1};
+}
+const visible=m=>{const k=touche(m),c=k.x+k.w/2;return c>=0&&c<=W};
+function transpose(s){                               // garde l'air, cherche la place qui tient à l'écran
+  let best=null;
+  for(let d=-24;d<=24;d++){
+    let out=0,no=0;for(const n of s.notes){if(!visible(n.m+d))out++;if(NOIR[pcOf(n.m+d)])no++}
+    const sc=out*1000+no*10+Math.abs(d)*.1;if(!best||sc<best.sc)best={sc,d,out,no};
+  }
+  return best;
+}
+
+/* ---------- SON ---------- */
+let ac=null;
+function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function joueSon(m,dur,vol=1){
+  if(!ac)return;const t=ac.currentTime,f=440*2**((m-69)/12),g=ac.createGain(),L=Math.max(.5,Math.min(2.5,dur*1.6));
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32*vol,t+.006);g.gain.exponentialRampToValueAtTime(.12*vol,t+.25);g.gain.exponentialRampToValueAtTime(.0008,t+L);
+  g.connect(ac.destination);
+  [[1,1],[2,.45],[3,.18],[4,.09]].forEach(([k,v])=>{const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f*k*(1+.0004*k*k);h.gain.value=v;o.connect(h).connect(g);o.start(t);o.stop(t+L+.05)});
+}
+
+/* ---------- MICRO : quelle note est jouée ? ---------- */
+const mic={on:false,ref:null,flux:null,an:null,buf:null,hist:[],onset:0,last:0,lastPc:null,cand:null,nb:0};
+function hauteur(b,sr){                              // méthode YIN, de 90 à 1300 Hz
+  const N=1200,lo=Math.floor(sr/1300),hi=Math.ceil(sr/90),d=new Float32Array(hi+2);let s=0,best=-1;
+  const o=b.length-N-hi-2;
+  for(let k=1;k<=hi+1;k++){let e=0;for(let i=0;i<N;i++){const q=b[o+i]-b[o+i+k];e+=q*q}s+=e;d[k]=s?e*k/s:1}
+  for(let k=lo;k<=hi;k++)if(d[k]<.18){while(k<hi&&d[k+1]<d[k])k++;best=k;break}
+  if(best<0)return 0;
+  const a=d[best-1],c=d[best],e=d[best+1],z=a-2*c+e;return sr/(best+(z?.5*(a-e)/z:0));
+}
+async function micOn(){
+  audio();
+  try{
+    if(!navigator.mediaDevices)throw 0;
+    mic.flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(e){dire(e&&e.name==='NotFoundError'?'Aucun micro trouvé.':"Micro bloqué ici. Ouvre la page dans Safari et autorise le micro, ou touche l'écran après chaque note.",6000);return}
+  audio();
+  mic.an=ac.createAnalyser();mic.an.fftSize=4096;mic.an2=ac.createAnalyser();mic.an2.fftSize=8192;mic.an2.smoothingTimeConstant=0;mic.spec=new Float32Array(4096);mic.buf=new Float32Array(4096);
+  mic.src=ac.createMediaStreamSource(mic.flux);mic.src.connect(mic.an);mic.src.connect(mic.an2);
+  Object.assign(mic,{on:true,ref:null,hist:[],onset:0,last:0,lastPc:null,cand:null,nb:0});
+  opt.att=true;majBarre();
+}
+function micOff(){if(mic.flux)mic.flux.getTracks().forEach(t=>t.stop());if(mic.src)mic.src.disconnect();mic.on=false;mic.flux=null;majBarre()}
+function presente(m){                                 // la note m sonne-t-elle, même au milieu d'un accord ?
+  const f=261.626*2**((mic.ref+100*(m-60))/1200),b=ac.sampleRate/8192,S=mic.spec;
+  const pic=c=>{const a=Math.floor(f*2**((c-30)/1200)/b),z=Math.ceil(f*2**((c+30)/1200)/b);let v=-200;for(let i=a;i<=z;i++)v=Math.max(v,S[i]);return v};
+  mic.an2.getFloatFrequencyData(S);const p=pic(0);return p>-72&&p>pic(-100)+6&&p>pic(100)+6;
+}
+function ecoute(now){
+  mic.an.getFloatTimeDomainData(mic.buf);const b=mic.buf;let s=0;
+  for(let i=b.length-1024;i<b.length;i++)s+=b[i]*b[i];
+  const v=Math.sqrt(s/1024);
+  mic.hist.push([now,v]);while(mic.hist[0][0]<now-160)mic.hist.shift();
+  const mn=Math.min(...mic.hist.map(h=>h[1]));
+  if(v>.006&&v>mn*1.6&&now-mic.onset>120)mic.onset=now;     // nouvelle frappe
+  if(v<.004){mic.nb=0;return}
+  if(mic.ref!=null&&lien.nb){                                  // main gauche en jeu : on cherche juste la note attendue
+    const n=jeu.notes[jeu.i],age=now-mic.onset;
+    if(n&&mic.onset>mic.last+40&&age>110&&age<700&&presente(n.m)){mic.last=now;mic.lastPc=pcOf(n.m);valide()}
+    return;
+  }
+  const f=hauteur(b,ac.sampleRate);if(!f){mic.nb=0;return}
+  const c=1200*Math.log2(f/261.626);
+  if(mic.cand!=null&&Math.abs(c-mic.cand)<45)mic.nb++;else mic.nb=1;
+  mic.cand=c;if(mic.nb<3)return;
+  if(mic.ref==null){                                          // première note : le Do, pour s'accorder au piano
+    if(now-mic.onset>1500||!mic.onset)return;
+    const e=((c+600)%1200+1200)%1200-600;
+    if(Math.abs(e)>260){dire('Pas sûr que ce soit le Do. Rejoue la touche jaune.',1800);return}
+    mic.ref=e;mic.last=now;mic.lastPc=0;dire('Accordé. À toi !',1500);return;
+  }
+  const pc=pcOf(Math.round((c-mic.ref)/100)),n=jeu.notes[jeu.i];if(!n)return;
+  const neuf=mic.onset>mic.last+40;
+  if(pc===pcOf(n.m)&&(neuf||pc!==mic.lastPc)&&now-mic.last>90){mic.last=now;mic.lastPc=pc;valide()}
+  else if(neuf&&pc!==pcOf(n.m)&&now-mic.onset>90&&pc!==mic.lastPc)dire('Entendu : '+NOM[pc]+'. Cherche '+NOM[pcOf(n.m)]+'.',1200);
+}
+
+/* ---------- JEU ---------- */
+const opt=Object.assign({vit:60,att:false,son:true,boucle:false},lire('opt',{}));
+const jeu={s:null,notes:[],pos:0,i:0,pause:false,fini:false,flash:[]};
+let ecran='accueil',apres=null,msg=null;
+function dire(t,ms){msg={t,f:performance.now()+ms}}
+function montre(e){
+  ecran=e;$('accueil').hidden=e!=='accueil';$('scene').hidden=e==='accueil';
+  $('barre').hidden=e!=='jeu';$('barG').hidden=e!=='gauche';$('cal').hidden=e!=='cal';$('fin').hidden=true;
+  document.body.classList.toggle('fixe',e!=='accueil');
+  if(e==='accueil'){scrollTo(0,0);dessineListe()}
+  if(e==='accueil')gauche=false;
+  $('places').hidden=!(e==='gauche'&&!place);
+  taille();if(e!=='accueil')eveil();role();ecrire('gauche',gauche);
+}
+function prepare(){jeu.tr=transpose(jeu.s);jeu.notes=jeu.s.notes.map(n=>({...n,m:n.m+jeu.tr.d}))}
+function sonAccords(t){                              // l'iPad joue aussi les accords quand l'iPhone est relié
+  for(let a;(a=jeu.s.acc[jeu.ci])&&a.t<=t+1e-6;jeu.ci++)if(lien.nb&&opt.son&&!mic.on)for(const k of FORME[a.q])joueSon(48+pcOf(a.f+jeu.tr.d)+k,a.d*60/jeu.s.bpm/(opt.vit/100),.38);
+}
+function ouvre(id,pos){
+  const s=MORCEAUX.find(x=>x.id===id);if(!s)return montre('accueil');
+  audio();
+  if(!cals[kCal()]){apres=id;return montre('cal')}
+  jeu.s=s;prepare();$('titre').textContent=s.t;
+  $('phr').innerHTML=s.phr.map((p,i)=>`<button data-p="${i}" aria-label="Phrase ${i+1}"><i></i></button>`).join('');
+  jeu.pause=false;va(pos==null?0:pos);
+  if(jeu.tr.out)dire(jeu.tr.out+(jeu.tr.out>1?' notes tombent':' note tombe')+" hors de l'écran : suis les flèches.",3500);
+  montre('jeu');majBarre();
+}
+function va(t){                                      // se placer à un temps, avec 3 temps d'élan
+  jeu.pos=t-3;jeu.i=jeu.notes.findIndex(n=>n.t>=t-1e-6);if(jeu.i<0)jeu.i=jeu.notes.length;
+  jeu.cible=jeu.pos;jeu.ci=jeu.s.acc.findIndex(a=>a.t>=t-1e-6);if(jeu.ci<0)jeu.ci=jeu.s.acc.length;jeu.fini=false;$('fin').hidden=true;jeu.flash=[];lien.vite=true;
+}
+const phraseDe=t=>{let k=0;jeu.s.phr.forEach((p,i)=>{if(t>=p-1e-6)k=i});return k};
+const phraseNow=()=>phraseDe(jeu.i<jeu.notes.length?jeu.notes[jeu.i].t:jeu.s.fin-.01);
+function valide(){                                   // la note attendue est jouée
+  const n=jeu.notes[jeu.i];if(!n||jeu.pause||jeu.fini)return;
+  frappe(n);jeu.cible=n.t;sonAccords(n.t);suite();lien.vite=true;
+}
+function frappe(n){jeu.flash.push({m:n.m,a:performance.now()});if(opt.son&&!mic.on)joueSon(n.m,n.d*60/jeu.s.bpm/(opt.vit/100))}
+function suite(){
+  const n=jeu.notes[jeu.i++],q=jeu.notes[jeu.i];
+  if(opt.boucle&&(!q||q.p!==n.p))jeu.retour={a:n.t+n.d,t:jeu.s.phr[n.p]};
+}
+function avance(dt){
+  if(jeu.pause||jeu.fini||(mic.on&&mic.ref==null))return;
+  const v=jeu.s.bpm/60*opt.vit/100*dt;
+  if(jeu.retour){jeu.pos+=v;if(jeu.pos>=jeu.retour.a){const t=jeu.retour.t;jeu.retour=null;va(t)}return}
+  if(opt.att){
+    const n=jeu.notes[jeu.i],lim=n?n.t:jeu.s.fin;
+    jeu.pos=Math.min(lim,jeu.pos<jeu.cible?Math.min(jeu.cible,jeu.pos+Math.max(v,dt*9)):jeu.pos+v);
+  }else{
+    jeu.pos+=v;
+    while(jeu.i<jeu.notes.length&&jeu.notes[jeu.i].t<=jeu.pos){frappe(jeu.notes[jeu.i]);suite();if(jeu.retour)break}
+  }
+  if(!opt.att)sonAccords(jeu.pos);
+  if(jeu.pos>=jeu.s.fin-1e-6&&jeu.i>=jeu.notes.length&&!jeu.retour){
+    jeu.fini=true;$('fin').hidden=false;$('finTxt').textContent=`${jeu.s.t}, terminé à ${opt.vit} %.`;$('fVite').hidden=opt.vit>=120;
+  }
+}
+function vitesse(d){opt.vit=Math.max(30,Math.min(120,opt.vit+d));majBarre()}
+function majBarre(){
+  $('vit').textContent=opt.vit+' %';$('bPause').textContent=jeu.pause?'Reprendre':'Pause';
+  const p=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
+  p('bBoucle',opt.boucle);p('mDef',!opt.att);p('mAtt',opt.att);p('bSon',opt.son&&!mic.on);p('bMic',mic.on);
+  ecrire('opt',opt);lien.vite=true;
+}
+function sauve(){ecrire('partie',ecran==='jeu'&&!jeu.fini?{id:jeu.s.id,t:jeu.i<jeu.notes.length?jeu.notes[jeu.i].t:0}:null)}
+
+/* ---------- LIEN iPad <-> iPhone ----------
+   L'iPad envoie où il en est ; l'iPhone cale son horloge dessus et avance tout seul entre deux messages. */
+const lien={r:null,pret:false,nb:0,vite:false,t:0};
+const g={nb3:lire('nb3',true),e:null,rec:0,pos:0,dec:null,rtt:1e9,ping:0,s:null,v:[],cle:''};
+const role=()=>{if(!lien.r)return;const vis=[];if(gauche&&place)for(let m=36;m<=96;m++)if(visible(m))vis.push(m);
+  lien.r.presence({role:gauche?place&&ecran==='gauche'?'gauche':'attente':ecran==='jeu'?'jeu':'hote',place:gauche?place:null,vis:vis.length?vis:null}).catch(()=>{})};
+/* Deux transports, même usage : « room » dans Claude ; un serveur de messages public (MQTT) sur GitHub,
+   comme le Time's Up, pour marcher aussi en 4G/5G et sans compte. L'iPad a un code, donné par le QR code. */
+const QS=new URLSearchParams(location.search),WEB=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
+const CODE_IPAD=WEB?(QS.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8):'';
+const SERVEURS=QS.get('mq')?QS.get('mq').split(','):['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+const LIB={mqtt:'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',qr:'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'};
+const charges={};
+const charge=u=>charges[u]||(charges[u]=new Promise((ok,ko)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{delete charges[u];e.remove();ko(new Error('chargement'))};document.head.append(e)}));
+function monCode(){let c=lire('code',null);if(!c){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';c=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>A[x%A.length]).join('');ecrire('code',c)}return c}
+async function parServeur(code,ipad){
+  await charge(LIB.mqtt);
+  const sujet='pluienocca/v1/'+code,moi='pl'+Math.random().toString(36).slice(2,12),P={[moi]:{peer:moi,sameTab:true,kind:'viewer',presence:{},vu:0}},L={},H=[];
+  let cl=[],quel=ipad?0:lire('serveur',0)%SERVEURS.length,essai=performance.now();
+  const dit=o=>{const t=JSON.stringify({...o,id:moi});cl.forEach(c=>{if(c.connected)c.publish(sujet,t,{qos:0})})};
+  const change=()=>H.forEach(f=>f({peers:Object.values(P)}));
+  const present=()=>dit({k:'p',pr:P[moi].presence});
+  const recoit=(_,b)=>{
+    let m;try{m=JSON.parse(new TextDecoder().decode(b))}catch(e){return}
+    if(!m||typeof m.id!=='string'||m.id===moi||m.id.length>20)return;
+    if(m.k==='b'){if(P[m.id]){delete P[m.id];change()}return}
+    if(m.k==='p'){
+      const neuf=!P[m.id],pr=m.pr&&typeof m.pr==='object'?m.pr:{},pareil=!neuf&&JSON.stringify(P[m.id].presence)===JSON.stringify(pr);
+      P[m.id]={peer:m.id,sameTab:false,kind:'viewer',presence:pr,vu:performance.now()};if(neuf)present();if(!pareil)change();return;
+    }
+    if(m.k==='e')(L[m.t]||[]).forEach(f=>f({peer:m.id,sameTab:false,kind:'viewer',data:m.d}));
+  };
+  const branche=u=>{const c=mqtt.connect(u,{clientId:moi+cl.length+quel,clean:true,keepalive:20,reconnectPeriod:2500,connectTimeout:8000,protocolVersion:4,will:{topic:sujet,payload:JSON.stringify({k:'b',id:moi}),qos:0}});
+    c.on('connect',()=>c.subscribe(sujet,{qos:0},present));c.on('message',recoit);c.on('error',()=>{});return c};
+  cl=ipad?SERVEURS.map(branche):[branche(SERVEURS[quel])];          // l'iPad écoute partout, le téléphone change si l'iPad ne répond pas
+  setInterval(()=>{
+    const n=performance.now();let c=false;for(const k in P)if(k!==moi&&n-P[k].vu>9000){delete P[k];c=true}
+    if(c)change();present();
+    if(!ipad){if(Object.keys(P).some(k=>['hote','jeu'].includes(P[k].presence.role))){essai=n;ecrire('serveur',quel)}
+      else if(n-essai>9000&&SERVEURS.length>1){essai=n;cl.forEach(x=>x.end(true));quel=(quel+1)%SERVEURS.length;cl=[branche(SERVEURS[quel])]}}
+  },3000);
+  addEventListener('pagehide',()=>dit({k:'b'}));
+  addEventListener('pageshow',present);
+  return{emit:async(t,d)=>dit({k:'e',t,d}),on:(t,f)=>{(L[t]=L[t]||[]).push(f)},onPeers:f=>{H.push(f);change()},peers:()=>Object.values(P),
+    presence:async o=>{const n={...P[moi].presence,...o};for(const k in n)if(n[k]==null)delete n[k];if(JSON.stringify(n)!==JSON.stringify(P[moi].presence)){P[moi].presence=n;present()}}};
+}
+const hotes=()=>lien.r?lien.r.peers().filter(p=>!p.sameTab&&['hote','jeu'].includes(p.presence.role)).length:0;
+let relance=0;
+async function relie(){
+  if(lien.r||lien.cours)return;lien.cours=true;
+  try{
+    if(!WEB)lien.r=window.claude&&window.claude.use?await window.claude.use('room'):null;
+    else if(CODE_IPAD||lire('telephones',false))lien.r=await parServeur(CODE_IPAD||monCode(),!CODE_IPAD);
+  }catch(e){lien.r=null;if(WEB)relance=performance.now()+4000}
+  lien.cours=false;lien.pret=true;const R=lien.r;if(!R)return;
+  R.onPeers(c=>{
+    const t=c.peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.role==='gauche'),n=t.length;
+    if(n>lien.nb&&ecran==='jeu'&&!gauche)dire('Téléphone relié : les accords sont à gauche.',2500);
+    lien.vis=[...new Set(t.flatMap(p=>Array.isArray(p.presence.vis)?p.presence.vis:[]))].filter(m=>Number.isInteger(m)&&m>=36&&m<=96).sort((a,b)=>a-b);
+    lien.nb=n;lien.vite=true;$('relie').hidden=!n;$('relie').textContent=n>1?n+' téléphones':'Téléphone relié';
+    const pl=c.peers.filter(p=>!p.sameTab&&['gauche','attente'].includes(p.presence.role));
+    $('qrEt').textContent=pl.length?pl.length+(pl.length>1?' téléphones reliés':' téléphone relié'):'En attente des téléphones…';
+  });
+  R.on('nb3',m=>{if(!m.sameTab&&m.data){regleNb(!!m.data.v);lien.vite=true}});         // même réglage sur tous les téléphones, gardé par l'iPad
+  R.on('ping',m=>{if(!m.sameTab&&!gauche&&ecran==='jeu'&&m.data)R.emit('pong',{a:+m.data.a,b:performance.now(),p:m.peer}).catch(()=>{})});
+  R.on('pong',m=>{
+    const d=m.data||{};if(!gauche||m.sameTab||!g.moi||d.p!==g.moi)return;
+    const n=performance.now(),rtt=n-d.a;if(!(rtt>=0&&rtt<5000)||!isFinite(d.b))return;
+    if(m.peer!==g.hote||rtt<g.rtt){g.rtt=rtt;g.dec=d.b+rtt/2-n;g.hote=m.peer}else g.rtt+=4;   // on garde l'aller-retour le plus court
+  });
+  R.on('etat',m=>{
+    const d=m.data;if(!gauche||m.sameTab||!d||typeof d!=='object'||![d.d,d.pos,d.v,d.T,d.lim].every(Number.isFinite))return;
+    const s=MORCEAUX.find(x=>x.id===d.id);if(!s)return;
+    if(m.peer!==g.de){g.de=m.peer;g.dec=null;g.rtt=1e9;g.ping=0}
+    if(g.e&&m.peer===g.de&&d.T<g.e.T)return;                  // message arrivé en retard
+    if(!!d.n3!==g.nb3&&performance.now()-(g.clicNb||0)>1500)regleNb(!!d.n3);
+    g.s=s;g.e=d;g.rec=performance.now();
+  });
+  role();
+}
+async function montreQr(){
+  ecrire('telephones',true);$('qr').hidden=false;relie();
+  try{await charge(LIB.qr);const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'?g='+monCode()+(QS.get('mq')?'&mq='+encodeURIComponent(QS.get('mq')):''));q.make();$('qrImg').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+  catch(e){$('qrImg').textContent='Il faut internet pour relier les téléphones.'}
+}
+function envoie(now){                                // côté iPad
+  if(!lien.r||!lien.nb||!jeu.s||(!lien.vite&&now-lien.t<350)||now-lien.t<60)return;
+  lien.t=now;lien.vite=false;
+  const stop=jeu.pause||jeu.fini||(mic.on&&mic.ref==null),n=jeu.notes[jeu.i];
+  lien.r.emit('etat',{id:jeu.s.id,d:jeu.tr.d,pos:opt.att?Math.max(jeu.pos,jeu.cible):jeu.pos,v:stop?0:jeu.s.bpm/60*opt.vit/100,lim:opt.att&&n?n.t:1e6,T:now,vis:lien.vis,n3:g.nb3?1:0,p:jeu.pause?1:0,f:jeu.fini?1:0}).catch(()=>{});
+}
+function suitIpad(now,dt){                           // côté iPhone
+  if(!lien.r||!place)return;
+  if(now>g.ping){g.ping=now+(g.dec==null?500:2500);g.moi=(lien.r.peers().find(p=>p.sameTab)||{}).peer;lien.r.emit('ping',{a:now}).catch(()=>{})}
+  if(!g.e)return;if(now-g.rec>4000){g.e=null;g.s=null;return}
+  const e=g.e,age=g.dec==null?now-g.rec:Math.max(0,Math.min(3000,now+g.dec-e.T));
+  const but=Math.min(e.lim,e.pos+e.v*age/1000),ec=but-g.pos;
+  g.pos=Math.abs(ec)>1.5?but:g.pos+e.v*dt*(but<e.lim?1:0)+(but-g.pos-e.v*dt*(but<e.lim?1:0))*Math.min(1,dt*10);
+}
+function doigte(){                                   // choisit, pour chaque accord, des touches visibles et proches des précédentes
+  const tous=Array.isArray(g.e.vis)&&g.e.vis.length?g.e.vis:null,cle=[g.s.id,g.e.d,W,cal.l,cal.w,g.nb3,tous].join();if(cle===g.cle)return;g.cle=cle;
+  let avant=null;const dispo=[];for(let m=36;m<=96;m++)if(tous?tous.includes(m):visible(m))dispo.push(m);   // les touches de tous les téléphones réunis
+  g.v=g.s.acc.map(a=>{
+    const pcs=FORME[a.q].map(k=>pcOf(a.f+g.e.d+k)).filter(p=>dispo.some(m=>pcOf(m)===p)).slice(0,g.nb3?3:1);
+    let best=null;
+    (function va2(i,pris){
+      if(i===pcs.length){const lo=Math.min(...pris),hi=Math.max(...pris),mo=pris.reduce((x,y)=>x+y,0)/pris.length,sc=Math.max(0,hi-lo-10)*20+(hi-lo)*.3+(avant==null?0:Math.abs(mo-avant));if(pris.length&&(!best||sc<best.sc))best={sc,mo,n:pris}}
+      else for(const m of dispo)if(pcOf(m)===pcs[i])va2(i+1,[...pris,m]);
+    })(0,[]);
+    if(best)avant=best.mo;return{t:a.t,d:a.d,nom:nomAcc(a,g.e.d),n:best?best.n:[]};
+  });
+}
+
+/* ---------- DESSIN ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let yHaut=0,yLigne=0,bas0=0;
+const C={felt:'#b01f2b',felt2:'#a31a26',ligne:'#8f1420',ivory:'#fbf3df',lip:'#ddcfae',ink:'#17110f',go:'#ffd21f',go2:'#dda800'};
+function taille(){
+  W=innerWidth;H=innerHeight;chargeCal();
+  const r=Math.min(3,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+  if(ecran==='cal')texteCal();
+  const bar=ecran==='cal'?$('cal'):ecran==='gauche'?$('barG'):$('barre');yHaut=bar.offsetHeight||0;bas0=Math.max(0,$('sab').offsetHeight-8);yLigne=H-bas0-Math.max(H<430?64:84,Math.min(150,H*.19));
+  $('info').style.top=yHaut+12+'px';
+}
+function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function mot(t,x,y,s,c){cx.font=`800 ${s}px Figtree,system-ui,sans-serif`;cx.fillStyle=c;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x,y)}
+function bornes(){const a=60+12*Math.floor(-cal.l/cal.w/7)-1,b=60+12*Math.ceil((W-cal.l)/cal.w/7)+1;return[a,b]}
+function clavier(allume,prochain){
+  const [a,b]=bornes(),h=H-bas0-yLigne;
+  cx.fillStyle=C.ink;cx.fillRect(0,yLigne,W,H-yLigne);
+  for(const pass of[0,1])for(let m=a;m<=b;m++){
+    const k=touche(m);if(k.n!==pass||k.x>W||k.x+k.w<0)continue;
+    const on=allume.has(m),pr=m===prochain;
+    if(!pass){
+      rr(k.x+1,yLigne+3,k.w-2,H-yLigne+10,5);cx.fillStyle=on?C.go:C.ivory;cx.fill();
+      if(pr&&!on){cx.fillStyle=C.go;cx.fillRect(k.x+1,H-bas0-14,k.w-2,bas0+14)}
+      const s=Math.min(26,cal.w*.24);if(Math.min(W,k.x+k.w)-Math.max(0,k.x)>k.w*.35)mot(NOM[pcOf(m)],Math.max(s,Math.min(W-s,k.x+k.w/2)),H-bas0-14-s,s,C.ink);
+    }else{
+      rr(k.x,yLigne-4,k.w,h*.52,5);cx.fillStyle=on?C.go:C.ink;cx.fill();
+      if(pr&&!on){cx.fillStyle=C.go;cx.fillRect(k.x+4,yLigne+h*.52-14,k.w-8,6)}
+    }
+  }
+}
+function fond(){
+  cx.fillStyle=C.felt;cx.fillRect(0,0,W,H);
+  const [a,b]=bornes();
+  for(let m=a;m<=b;m++){const k=touche(m);if(k.n){cx.fillStyle=C.felt2;cx.fillRect(k.x,0,k.w,yLigne)}else{cx.fillStyle=C.ligne;cx.fillRect(k.x-(pcOf(m)?.5:1.5),0,pcOf(m)?1:3,yLigne)}}
+}
+function tuile(k,y,ht,on,nm){
+  const m=k.n?1:3,bas=y+ht;
+  rr(k.x+m,y,k.w-2*m,ht,8);cx.fillStyle=on?C.go2:k.n?'#000':C.lip;cx.fill();
+  rr(k.x+m,y,k.w-2*m,ht-Math.min(9,ht*.25),8);cx.fillStyle=on?C.go:k.n?'#2a211e':C.ivory;cx.fill();
+  const s=Math.min(30,k.w*(k.n?.34:.27),ht*.7);
+  mot(nm,Math.max(s,Math.min(W-s,k.x+k.w/2)),Math.max(y+s*.7,Math.min(bas,yLigne)-6-s*.8),s,k.n&&!on?C.ivory:C.ink);
+}
+function dessineGauche(){
+  fond();const allume=new Set();let titre='Main gauche';
+  if(g.e&&g.s){
+    doigte();const ppb=Math.max(60,(yLigne-yHaut)/4.6),i=g.v.findIndex(a=>g.pos<a.t+a.d-.02),a=g.v[i],q=g.v[i+1];
+    if(a)titre=g.pos>=a.t-.05?a.nom+(q?', puis '+q.nom:''):'Prépare '+a.nom;
+    cx.save();cx.beginPath();cx.rect(0,yHaut,W,yLigne-yHaut);cx.clip();
+    for(const pass of[0,1])for(const c of g.v){
+      const bas=yLigne-(c.t-g.pos)*ppb,ht=c.d*ppb-6,y=bas-ht;if(bas<yHaut||y>yLigne)continue;
+      const on=c.t<=g.pos+.02&&g.pos<c.t+c.d-.04;
+      for(const m of c.n){if(!visible(m))continue;const k=touche(m);if(on)allume.add(m);if(k.n===pass)tuile(k,y,ht,on,NOM[pcOf(m)])}
+    }
+    cx.restore();
+  }
+  clavier(allume,null);
+  if($('gTitre').textContent!==titre)$('gTitre').textContent=titre;
+}
+function dessineJeu(now){
+  fond();
+  const ppb=Math.max(96,(yLigne-yHaut)/4.6),allume=new Set(),q=jeu.notes[jeu.i];
+  jeu.flash=jeu.flash.filter(f=>now-f.a<450);
+  for(const f of jeu.flash){const k=touche(f.m),o=1-(now-f.a)/450,g=cx.createLinearGradient(0,yLigne,0,yLigne-260);g.addColorStop(0,`rgba(255,210,31,${.75*o})`);g.addColorStop(1,'rgba(255,210,31,0)');cx.fillStyle=g;cx.fillRect(k.x,yLigne-260,k.w,260)}
+  const accord=mic.on&&mic.ref==null;
+  cx.save();cx.beginPath();cx.rect(0,yHaut,W,yLigne-yHaut);cx.clip();
+  for(const pass of[0,1])jeu.notes.forEach((n,i)=>{
+    const bas=yLigne-(n.t-jeu.pos)*ppb,ht=n.d*ppb-6,y=bas-ht;if(bas<yHaut||y>yLigne)return;
+    let k=touche(n.m);if(k.n!==pass)return;
+    const attend=opt.att&&i===jeu.i&&jeu.pos>=n.t-1e-3,on=!accord&&(attend||(n.t<=jeu.pos&&i<jeu.i&&jeu.pos<n.t+n.d));
+    const hors=!visible(n.m),nm=NOM[pcOf(n.m)];
+    if(on)allume.add(n.m);
+    if(hors){const g=k.x<W/2;k={...k,x:g?0:W-96,w:96};
+      rr(k.x,y,k.w,ht,8);cx.fillStyle=C.ink;cx.fill();cx.strokeStyle=C.go;cx.lineWidth=3;cx.stroke();mot(g?'◀ '+nm:nm+' ▶',k.x+48,Math.min(bas,yLigne)-Math.min(20,ht/2),20,C.go);return}
+    tuile(k,y,ht,on,nm);
+  });
+  cx.restore();
+  for(const f of jeu.flash)if(now-f.a<160)allume.add(f.m);
+  if(accord)allume.add(60);
+  clavier(allume,accord?null:q&&q.m);
+  if(jeu.pause){cx.fillStyle='rgba(23,17,15,.55)';cx.fillRect(0,yHaut,W,yLigne-yHaut)}
+  const seg=$('phr').children,t=Math.max(0,jeu.pos);
+  jeu.s.phr.forEach((p,i)=>{const e=jeu.s.phr[i+1]??jeu.s.fin;seg[i].firstChild.style.setProperty('--p',Math.max(0,Math.min(1,(t-p)/(e-p))).toFixed(3))});
+}
+function dessineCal(){
+  fond();const n=nbCal(),x0=xa(),r=xb(),m0=60+BL[dep()],m1=60+BL[dep()+n-1];
+  cx.fillStyle='rgba(23,17,15,.35)';cx.fillRect(0,0,x0,yLigne);cx.fillRect(r,0,W,yLigne);
+  clavier(new Set([m0,m1]),null);
+  const y=(yHaut+yLigne)/2;
+  [[x0,NOM[m0-60]],[r,NOM[m1-60]]].forEach(([x,t],i)=>{
+    cx.fillStyle=C.go;cx.fillRect(x-2,yHaut,4,H-yHaut);
+    const px=Math.max(46,Math.min(W-46,x));const q=Math.min(44,(yLigne-yHaut)/2-5);rr(px-44,y-q,88,2*q,18);cx.fillStyle=C.go;cx.fill();mot(t,px,y-q*.23,q*.68,C.ink);mot('◀ ▶',px,y+q*.5,q*.41,C.ink);
+  });
+}
+function texteCal(){
+  const d=NOM[BL[dep()]],f=NOM[BL[dep()+nbCal()-1]];$('calDeb').textContent=d;$('calFin').textContent=f;
+  const ou=!gauche?'':place==='seul'?"Colle le téléphone à gauche de l'iPad. ":place==='G'?'Pose ce téléphone debout, tout à gauche. ':"Pose ce téléphone debout, entre l'autre téléphone et l'iPad. ";
+  $('calTxt').textContent=ou+`Assieds-toi comme pour jouer. Glisse la barre ${d} sur le bord gauche d'un vrai ${d} (la blanche juste à gauche de ${dep()?'trois':'deux'} noires), et la barre ${f} sur le bord droit du ${f}.`;
+}
+function regle(k,x){                                 // k = 'a' (première touche) ou 'b' (dernière)
+  const n=nbCal();let l=xa(),r=xb();
+  if(k==='a')l=Math.max(0,Math.min(r-n*30,x));else r=Math.min(W,Math.max(l+n*30,x));
+  const w=(r-l)/n;cal={l:l-dep()*w,w};
+}
+
+/* ---------- ACCUEIL ---------- */
+function mini(s){
+  const ms=s.notes.map(n=>n.m),lo=Math.min(...ms),hi=Math.max(...ms),e=Math.min(s.fin,24);
+  return `<svg viewBox="0 0 240 42" preserveAspectRatio="none" aria-hidden="true">${s.notes.filter(n=>n.t<e).map(n=>`<rect x="${(n.t/e*240).toFixed(1)}" y="${((hi-n.m)/(hi-lo)*34).toFixed(1)}" width="${Math.max(2,Math.min(n.d,e-n.t)/e*240-2).toFixed(1)}" height="8" rx="2" fill="${NOIR[pcOf(n.m)]?'#b01f2b':'#17110f'}"/>`).join('')}</svg>`;
+}
+function dessineListe(){
+  $('liste').innerHTML=MORCEAUX.map(s=>{const t=transpose(s);
+    return `<button data-id="${s.id}"><b>${s.t}</b><small>${s.niv}, ${t.no?'avec touches noires':'touches blanches seulement'}${cals[kCal()]&&t.out?`, ${t.out} note${t.out>1?'s':''} hors écran`:''}</small>${mini(s)}</button>`}).join('');
+}
+{ // décor : une vraie phrase de « Joyeux anniversaire » qui tombe
+  let o='';const w=1200/14;
+  for(let i=0;i<14;i++)o+=`<rect x="${i*w}" y="0" width="1.5" height="380" fill="#b01f2b"/>`;
+  [[1,10,70],[3,60,110],[5,0,60],[4,150,60],[6,120,130],[8,20,90],[9,140,70],[11,50,150],[12,0,50],[7,210,60],[2,190,80],[10,220,60]].forEach(([i,y,h])=>o+=`<rect x="${i*w+3}" y="${y}" width="${w-6}" height="${h}" rx="7" fill="#ddcfae"/><rect x="${i*w+3}" y="${y}" width="${w-6}" height="${h-9}" rx="7" fill="#fbf3df"/>`);
+  [[2,60,80],[6,20,70],[9,40,70],[12,90,110],[4,20,90]].forEach(([i,y,h])=>o+=`<rect x="${i*w-26}" y="${y}" width="52" height="${h}" rx="6" fill="#17110f"/>`);
+  o+=`<rect x="${7*w+3}" y="90" width="${w-6}" height="80" rx="7" fill="#ffd21f"/>`;
+  $('deco').innerHTML=o;
+}
+
+/* ---------- BOUTONS ---------- */
+let verrou=null;
+async function eveil(){try{if(navigator.wakeLock&&!verrou){verrou=await navigator.wakeLock.request('screen');verrou.onrelease=()=>verrou=null}}catch(e){}}
+const clic=(id,f)=>$(id).addEventListener('click',f);
+$('liste').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ouvre(b.dataset.id)});
+const regleNb=v=>{g.nb3=v;ecrire('nb3',v);nbG()};
+const nbG=()=>{$('gNb').textContent=g.nb3?'3 notes':'1 note'};nbG();
+const versGauche=()=>{gauche=true;g.e=null;g.s=null;apres=null;relie();montre(!place||cals[kCal()]?'gauche':'cal')};
+if(WEB)$('bGauche').textContent='Relier les téléphones';
+clic('bGauche',()=>WEB?montreQr():versGauche());clic('qrOk',()=>{$('qr').hidden=true});
+clic('gRet',()=>montre('accueil'));clic('gCal',()=>montre('cal'));$('gRet').hidden=!!CODE_IPAD;
+clic('gPlace',()=>{place=null;montre('gauche')});
+{ // petits dessins : quel téléphone suis-je ?
+  const d=(l,n)=>`<svg viewBox="0 0 120 66" aria-hidden="true"><rect x="62" y="6" width="56" height="42" rx="4" fill="#17110f"/>${n===1?'<rect x="34" y="10" width="22" height="38" rx="4" fill="#ffd21f" stroke="#17110f" stroke-width="2"/>':[8,34].map((x,i)=>`<rect x="${x}" y="10" width="22" height="38" rx="4" fill="${i===l?'#ffd21f':'#fff'}" stroke="#17110f" stroke-width="2"/>`).join('')}<rect x="2" y="54" width="116" height="8" rx="2" fill="#b01f2b"/></svg>`;
+  [['G','À gauche',d(0,2)],['D','À droite',d(1,2)],['seul','Tout seul',d(0,1)]].forEach(([k,t,v],i)=>{$('choix').children[i].innerHTML=v+t});
+}
+$('choix').addEventListener('click',e=>{const b=e.target.closest('button');if(b){place=b.dataset.pl;ecrire('place',place);versGauche()}});
+clic('gNb',()=>{g.clicNb=performance.now();regleNb(!g.nb3);if(lien.r)lien.r.emit('nb3',{v:g.nb3}).catch(()=>{})});
+clic('bCal',()=>{apres=null;gauche=false;montre('cal')});
+clic('calOk',()=>{cals[kCal()]=cal;ecrire('cal',cals);const a=apres;apres=null;gauche?montre('gauche'):a?ouvre(a):montre('accueil')});
+$('cal').addEventListener('click',e=>{const n=e.target.dataset.n;if(n){const k=n[0];regle(k,(k==='a'?xa():xb())+ +n.slice(1))}});
+const quitte=()=>{if(mic.on)micOff();montre('accueil');sauve()};
+clic('bRet',quitte);clic('fRet',quitte);
+const pause=()=>{if(jeu.fini)return;jeu.pause=!jeu.pause;audio();majBarre()};
+clic('bPause',pause);
+clic('bBoucle',()=>{opt.boucle=!opt.boucle;jeu.retour=null;majBarre()});
+clic('bMoins',()=>vitesse(-10));clic('bPlus',()=>vitesse(10));
+clic('mDef',()=>{if(mic.on)micOff();opt.att=false;majBarre()});
+clic('mAtt',()=>{opt.att=true;jeu.cible=jeu.pos;majBarre()});
+clic('bSon',()=>{if(mic.on)return dire('Le son est coupé pendant que le micro écoute.',2500);opt.son=!opt.son;audio();majBarre()});
+clic('bMic',()=>mic.on?micOff():micOn());
+clic('fRe',()=>va(0));clic('fVite',()=>{vitesse(10);va(0)});
+$('phr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){jeu.retour=null;va(jeu.s.phr[+b.dataset.p])}});
+function appui(){audio();if(jeu.pause)pause();else if(opt.att){if(!mic.on)valide()}else pause()}
+const doigts=new Map();
+cv.addEventListener('pointerdown',e=>{
+  if(ecran==='jeu')return appui();
+  if(ecran!=='cal')return;
+  const r=xb(),k=Math.abs(e.clientX-xa())<Math.abs(e.clientX-r)?'a':'b';
+  doigts.set(e.pointerId,{k,d:(k==='a'?xa():r)-e.clientX});try{cv.setPointerCapture(e.pointerId)}catch(x){}
+});
+cv.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(d&&ecran==='cal')regle(d.k,e.clientX+d.d)});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>doigts.delete(e.pointerId));
+addEventListener('keydown',e=>{if(ecran==='jeu'&&e.code==='Space'&&e.target===document.body){e.preventDefault();appui()}});
+addEventListener('resize',()=>{const w=W;taille();if(w!==W){if(ecran==='jeu'){prepare();if(!cals[kCal()])dire('Écran tourné : pense à recalibrer.',3500)}if(ecran==='accueil')dessineListe()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sauve();if(ecran==='jeu'&&!jeu.fini){jeu.pause=true;majBarre()}}else if(ecran!=='accueil')eveil()});
+addEventListener('pagehide',sauve);
+if(document.fullscreenEnabled){$('bFull').hidden=false;clic('bFull',()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})})}
+
+/* ---------- BOUCLE ---------- */
+let avant=0,sv=0;
+function boucle(now){
+  const dt=Math.min(.05,(now-avant)/1000);avant=now;
+  if(ecran==='jeu'){
+    if(mic.on&&!jeu.pause)ecoute(now);
+    avance(dt);envoie(now);if(now-sv>1000){sv=now;sauve()}
+    dessineJeu(now);
+    if(msg&&now>msg.f)msg=null;
+    const t=msg?msg.t:jeu.fini?'':jeu.pause?"En pause : touche l'écran pour reprendre":mic.on&&mic.ref==null?'Joue le Do jaune une fois, que je m\'accorde à ton piano':opt.att&&!mic.on?"Joue la touche jaune, puis touche l'écran":'';
+    if($('info').textContent!==t)$('info').textContent=t;$('info').hidden=!t;
+  }else if(ecran==='gauche'){
+    if(relance&&now>relance){relance=0;relie()}
+    suitIpad(now,dt);dessineGauche();
+    const t=!lien.pret?'Connexion…':!place?'':!lien.r?(WEB?'Pas de connexion. Nouvel essai…':'Pas de liaison ici : ouvre la page avec ton compte Claude.'):!g.e?(hotes()?"Relié. Lance un morceau sur l'iPad.":"Je cherche l'iPad. Ouvre Pluie de touches dessus."):g.e.p?'En pause sur l\'iPad':g.e.f?'Terminé !':'';
+    if($('info').textContent!==t)$('info').textContent=t;$('info').hidden=!t;
+  }else if(ecran==='cal'){$('info').hidden=true;dessineCal()}
+  requestAnimationFrame(boucle);
+}
+$('ver').textContent=VERSION;
+chargeCal();
+{const p=lire('partie',null);if(CODE_IPAD||(!WEB&&lire('gauche',false)))versGauche();else if(p&&cals[kCal()]){ouvre(p.id,p.t);jeu.pause=true;majBarre()}else montre('accueil')}
+requestAnimationFrame(boucle);
+if(!lien.r)relie();
+
+/* ---------- HORS LIGNE ET MISES À JOUR (sur GitHub seulement) ---------- */
+if(WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let verif=0;
+async function nouvelle(){
+  if(!WEB||Date.now()-verif<60000)return;verif=Date.now();
+  try{const t=await(await fetch('./?check='+Date.now(),{cache:'no-store'})).text(),v=(t.match(/const VERSION='(v[\d.]+)'/)||[])[1];
+    if(v&&v!==VERSION&&(ecran==='accueil'||(ecran==='gauche'&&!g.e))&&sessionStorage.getItem('pluie.maj')!==v){sessionStorage.setItem('pluie.maj',v);location.reload()}}catch(e){}
+}
+nouvelle();document.addEventListener('visibilitychange',()=>{if(!document.hidden)nouvelle()});
+</script>
+</body>
+</html>
