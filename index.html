@@ -50,6 +50,9 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
 <style>
 #qr{position:fixed;inset:0;z-index:5;background:#17110fcc}
 #qr .code svg{display:block;width:min(46vh,300px);height:auto;margin:0 auto 14px}
+#qrCode{display:block;font-size:30px;letter-spacing:.12em;margin-top:4px}#qr .carte p{margin:8px 0}#qr .code svg{width:min(34vh,260px)}
+#saisie{position:fixed;inset:0;z-index:5;background:#17110fcc}#saisie .carte{top:34%}
+#codeIn{width:100%;font:700 28px/1.2 Figtree,system-ui,sans-serif;letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;margin-bottom:14px}
 #qr .et{font-weight:700;min-height:1.5em}
 </style>
 <main id="accueil">
@@ -63,7 +66,8 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
   <section id="liste" aria-label="Morceaux"></section>
   <div class="ver" id="ver"></div>
 </main>
-<div id="qr" hidden><div class="carte"><h2>Relier les téléphones</h2><p>Scanne ce code avec l'appareil photo de chaque téléphone.</p><div class="code" id="qrImg"></div><p class="et" id="qrEt"></p><div class="acts"><button class="jaune" id="qrOk">Fermer</button></div></div></div>
+<div id="saisie" hidden><form class="carte" id="sForm"><h2>Relier à l'iPad</h2><p id="sTxt">Sur l'iPad, touche « Relier les téléphones », puis tape ici le code affiché.</p><input id="codeIn" aria-label="Code de l'iPad" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><div class="acts"><button type="button" id="sNon">Annuler</button><button class="jaune">Relier</button></div></form></div>
+<div id="qr" hidden><div class="carte"><h2>Relier les téléphones</h2><p>Scanne ce code avec l'appareil photo de chaque téléphone.</p><div class="code" id="qrImg"></div><p>Ou, dans l'appli du téléphone, touche « Relier à l'iPad » et tape ce code :<strong id="qrCode"></strong></p><p class="et" id="qrEt"></p><div class="acts"><button class="jaune" id="qrOk">Fermer</button></div></div></div>
 
 <style>
 #scene{position:fixed;inset:0;background:var(--felt)}
@@ -74,6 +78,7 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
 .barre button{padding:8px 13px;font-size:16px;min-height:44px}
 .grp{display:flex;align-items:center;gap:2px}.grp button{border-radius:0}.grp button:first-child{border-radius:10px 0 0 10px}.grp button:last-child{border-radius:0 10px 10px 0}
 #relie{color:var(--go);font-weight:700;font-size:15px;white-space:nowrap}#gTitre{font-size:26px}
+#pQuit{margin:16px 0 0!important}
 #choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#choix button{padding:12px 6px;display:grid;gap:8px;justify-items:center;font-size:16px}#choix svg{width:100%;max-width:120px}
 @media(max-width:500px){#gTitre{order:-1;flex:1 0 100%;text-align:center;font-size:30px;padding:2px 0 4px}#barG button{flex:1;padding:8px 4px}.carte{padding:20px 16px 26px}.carte h2{font-size:30px}}
 #vit{min-width:58px;text-align:center;font-weight:700}
@@ -103,7 +108,7 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
   </div>
   <div class="barre" id="barG" hidden><div class="rang"><button id="gRet">Retour</button><strong id="gTitre"></strong><button id="gNb"></button><button id="gPlace">Place</button><button id="gCal">Calibrer</button></div></div>
   <div class="carte" id="places" hidden><h2>Où est ce téléphone ?</h2><p>Les téléphones se posent debout, à gauche de l'iPad.</p>
-    <div id="choix"><button data-pl="G"></button><button data-pl="D"></button><button data-pl="seul"></button></div></div>
+    <div id="choix"><button data-pl="G"></button><button data-pl="D"></button><button data-pl="seul"></button></div><p id="pQuit"><button id="gQuit">Délier ce téléphone</button></p></div>
   <div id="info" role="status" hidden></div>
   <div class="carte" id="fin" hidden><h2>Bravo !</h2><p id="finTxt"></p><div class="acts"><button class="jaune" id="fRe">Rejouer</button><button id="fVite">Plus vite</button><button id="fRet">Morceaux</button></div></div>
   <div id="cal" hidden>
@@ -117,7 +122,7 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
 </div>
 
 <script>
-const VERSION='v1.2';
+const VERSION='v1.3';
 
 /* ---------- LES MORCEAUX ----------
    note:durée en temps (sans durée = 1). r = silence. | = nouvelle phrase. */
@@ -362,7 +367,9 @@ const role=()=>{if(!lien.r)return;const vis=[];if(gauche&&place)for(let m=36;m<=
 /* Deux transports, même usage : « room » dans Claude ; un serveur de messages public (MQTT) sur GitHub,
    comme le Time's Up, pour marcher aussi en 4G/5G et sans compte. L'iPad a un code, donné par le QR code. */
 const QS=new URLSearchParams(location.search),WEB=/(^|\.)github\.io$|^localhost$/.test(location.hostname);
-const CODE_IPAD=WEB?(QS.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8):'';
+const net=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+if(WEB&&net(QS.get('g')))ecrire('ipad',net(QS.get('g')));
+const CODE_IPAD=WEB?net(QS.get('g'))||(petit()?net(lire('ipad','')):''):'';      // code du QR, ou tapé dans l'appli du téléphone
 const SERVEURS=QS.get('mq')?QS.get('mq').split(','):['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 const LIB={mqtt:'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',qr:'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'};
 const charges={};
@@ -434,7 +441,7 @@ async function relie(){
   role();
 }
 async function montreQr(){
-  ecrire('telephones',true);$('qr').hidden=false;relie();
+  ecrire('telephones',true);$('qr').hidden=false;$('qrCode').textContent=monCode().replace(/(.{4})/,'$1 ');relie();
   try{await charge(LIB.qr);const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'?g='+monCode()+(QS.get('mq')?'&mq='+encodeURIComponent(QS.get('mq')):''));q.make();$('qrImg').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}
   catch(e){$('qrImg').textContent='Il faut internet pour relier les téléphones.'}
 }
@@ -595,8 +602,11 @@ $('liste').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 const regleNb=v=>{g.nb3=v;ecrire('nb3',v);nbG()};
 const nbG=()=>{$('gNb').textContent=g.nb3?'3 notes':'1 note'};nbG();
 const versGauche=()=>{gauche=true;g.e=null;g.s=null;apres=null;relie();montre(!place||cals[kCal()]?'gauche':'cal')};
-if(WEB)$('bGauche').textContent='Relier les téléphones';
-clic('bGauche',()=>WEB?montreQr():versGauche());clic('qrOk',()=>{$('qr').hidden=true});
+if(WEB)$('bGauche').textContent=petit()?"Relier à l'iPad":'Relier les téléphones';
+clic('bGauche',()=>{if(!WEB)versGauche();else if(petit()){$('saisie').hidden=false;$('codeIn').focus()}else montreQr()});
+clic('sNon',()=>{$('saisie').hidden=true});
+$('sForm').addEventListener('submit',e=>{e.preventDefault();const c=net($('codeIn').value);if(c.length<8){$('sTxt').textContent='Le code fait 8 lettres ou chiffres. Vérifie sur l\'iPad.';return}ecrire('ipad',c);location.reload()});
+$('gQuit').hidden=!CODE_IPAD;clic('gQuit',()=>{ecrire('ipad','');location.href=location.pathname});clic('qrOk',()=>{$('qr').hidden=true});
 clic('gRet',()=>montre('accueil'));clic('gCal',()=>montre('cal'));$('gRet').hidden=!!CODE_IPAD;
 clic('gPlace',()=>{place=null;montre('gauche')});
 { // petits dessins : quel téléphone suis-je ?
