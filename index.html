@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pluie de touches</title>
-<meta name="claude:search" content="Jeu pour apprendre des morceaux au piano : la tablette se pose sur le pupitre et des touches tombent juste au-dessus des vraies touches du piano, comme dans un jeu de tuiles musicales. On calibre l'écran de Do à Si, on choisit un air connu, on joue au tempo ou à son rythme, avec écoute au micro. Un ou deux téléphones posés à gauche peuvent afficher les accords de la main gauche, synchronisés. Fond rouge feutre, tuiles ivoire et noires.">
+<meta name="claude:search" content="Jeu pour apprendre des morceaux au piano : la tablette se pose sur le pupitre et des touches tombent juste au-dessus des vraies touches du piano, comme dans un jeu de tuiles musicales. On calibre l'écran de Do à Si, on choisit un air connu noté de 1 à 10 ou on enregistre le sien, on joue au tempo ou à son rythme, avec écoute au micro. Un ou deux téléphones posés à gauche peuvent afficher les accords de la main gauche, synchronisés. Fond rouge feutre, tuiles ivoire et noires.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -42,6 +42,8 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 #liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;padding:22px max(24px,env(safe-area-inset-left))}
 #liste button{display:block;text-align:left;padding:14px 16px 20px;border-radius:4px 4px 12px 12px;box-shadow:inset 0 -9px 0 #e2d5b6;min-height:142px}
+#liste h2{grid-column:1/-1;font-size:32px;margin:10px 0 -2px}#liste .mien{display:grid;gap:8px;align-content:start}#liste button[data-ed]{min-height:44px;box-shadow:none;border-radius:10px;text-align:center;padding:8px;background:var(--ink);color:var(--ivory)}
+.nv{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:800;font-size:16px}.nv i{flex:0 1 120px;height:9px;border-radius:5px;background:linear-gradient(#b01f2b,#b01f2b) 0/calc(var(--n)*10%) 100% no-repeat #ddcfae}
 #liste b{display:block;font:400 24px/1.1 Federo,Figtree,sans-serif}
 #liste small{display:block;font:500 15px/1.3 Figtree,sans-serif;margin-top:4px;color:#5b4a3c}
 #liste svg{display:block;width:100%;height:42px;margin-top:10px}
@@ -60,7 +62,7 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
     <svg id="deco" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
     <div class="txt">
       <div><h1>Pluie de touches</h1><p>Pose la tablette sur le pupitre. Quand une tuile arrive en bas, joue la touche juste en dessous.</p></div>
-      <div class="acts"><button id="bCal">Calibrer le piano</button><button id="bGauche">Main gauche (accords)</button><button id="bFull" hidden>Plein écran</button><claude-share></claude-share></div>
+      <div class="acts"><button id="bCal">Calibrer le piano</button><button id="bAjout">Ajouter un morceau</button><button id="bGauche">Main gauche (accords)</button><button id="bFull" hidden>Plein écran</button><claude-share></claude-share></div>
     </div>
   </header>
   <section id="liste" aria-label="Morceaux"></section>
@@ -77,16 +79,17 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
 .rang strong{font:400 22px/1.1 Federo,Figtree,sans-serif;flex:1 1 110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
 .barre button{padding:8px 13px;font-size:16px;min-height:44px}
 .grp{display:flex;align-items:center;gap:2px}.grp button{border-radius:0}.grp button:first-child{border-radius:10px 0 0 10px}.grp button:last-child{border-radius:0 10px 10px 0}
+#barA .rang+.rang{margin-top:8px}#aNom{flex:1 1 150px;font:700 18px/1.2 Figtree,system-ui,sans-serif;padding:10px 12px;border:0;border-radius:10px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
 #relie{color:var(--go);font-weight:700;font-size:15px;white-space:nowrap}#gTitre{font-size:26px}
 #pQuit{margin:16px 0 0!important}
 #choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#choix button{padding:12px 6px;display:grid;gap:8px;justify-items:center;font-size:16px}#choix svg{width:100%;max-width:120px}
-@media(max-width:500px){#gTitre{order:-1;flex:1 0 100%;text-align:center;font-size:30px;padding:2px 0 4px}#barG button{flex:1;padding:8px 4px}.carte{padding:20px 16px 26px}.carte h2{font-size:30px}}
+@media(max-width:500px){#gTitre{order:-1;flex:1 0 100%;text-align:center;font-size:30px;padding:2px 0 4px}#barA button{font-size:14px;padding:7px 9px;min-height:40px}#barA .rang{gap:5px}#barA .rang+.rang{margin-top:5px}#barG button{flex:1;padding:8px 4px}.carte{padding:20px 16px 26px}.carte h2{font-size:30px}}
 #vit{min-width:58px;text-align:center;font-weight:700}
 #phr{display:flex;gap:4px;margin-top:4px}
 #phr button{flex:1;background:none;padding:10px 0;min-height:32px;border-radius:4px}
 #phr i{display:block;height:9px;border-radius:5px;background:#6b5a52;overflow:hidden}
 #phr i::after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--go)}
-@media(max-height:430px){.barre button{padding:6px 10px;font-size:14px;min-height:40px}.rang{gap:6px}#titre,#relie{display:none}#bRet{margin-right:auto}#phr button{padding:5px 0;min-height:22px}#cal p{font-size:15px;line-height:1.25}#cal h2{display:none}}
+@media(max-height:430px){.barre button{padding:6px 10px;font-size:14px;min-height:40px}.rang{gap:6px}#barA .rang+.rang{margin-top:4px}#titre,#relie{display:none}#bRet{margin-right:auto}#phr button{padding:5px 0;min-height:22px}#cal p{font-size:15px;line-height:1.25}#cal h2{display:none}}
 #info{position:absolute;left:50%;transform:translateX(-50%);max-width:92vw;background:var(--ink);color:var(--ivory);padding:9px 18px;border-radius:24px;font-weight:700;text-align:center;pointer-events:none}
 .carte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,480px);background:var(--ivory);color:var(--ink);padding:26px;border-radius:6px 6px 18px 18px;box-shadow:inset 0 -10px 0 #e2d5b6,0 20px 50px #0007;text-align:center}
 .carte h2{font-size:36px}.carte p{margin:10px 0 18px}.carte .acts{justify-content:center}.carte button:not(.jaune){background:var(--ink);color:var(--ivory)}.carte #choix button{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
@@ -107,6 +110,11 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
     <div id="phr" aria-label="Phrases du morceau"></div>
   </div>
   <div class="barre" id="barG" hidden><div class="rang"><button id="gRet">Retour</button><strong id="gTitre"></strong><button id="gNb"></button><button id="gPlace">Place</button><button id="gCal">Calibrer</button></div></div>
+  <div class="barre" id="barA" hidden>
+    <div class="rang"><button id="aRet">Retour</button><input id="aNom" aria-label="Nom du morceau" placeholder="Nom du morceau" maxlength="50" autocomplete="off"><button id="aJoue">Écouter</button><button id="aOk" class="jaune">Enregistrer</button></div>
+    <div class="rang"><button id="aMic">Chanter ou jouer</button><button id="aDoigt">Taper les touches</button><button id="aMidi">Fichier MIDI</button><button id="aPiste" hidden>Autre piste</button><button id="aVide">Tout effacer</button><button id="aSuppr" hidden>Supprimer le morceau</button><input type="file" id="aFic" accept=".mid,.midi,audio/midi,audio/x-midi" hidden></div>
+    <div class="rang" id="aSel"><button id="sAv" aria-label="Note d'avant">◀</button><button id="sBas">Plus bas</button><button id="sHaut">Plus haut</button><button id="sSup">Supprimer la note</button><button id="sAp" aria-label="Note d'après">▶</button></div>
+  </div>
   <div class="carte" id="places" hidden><h2>Où est ce téléphone ?</h2><p>Les téléphones se posent debout, à gauche de l'iPad.</p>
     <div id="choix"><button data-pl="G"></button><button data-pl="D"></button><button data-pl="seul"></button></div><p id="pQuit"><button id="gQuit">Délier ce téléphone</button></p></div>
   <div id="info" role="status" hidden></div>
@@ -122,7 +130,7 @@ button.jaune,button[aria-pressed=true]{background:var(--go);color:var(--ink)}
 </div>
 
 <script>
-const VERSION='v1.3';
+const VERSION='v1.4';
 
 /* ---------- LES MORCEAUX ----------
    note:durée en temps (sans durée = 1). r = silence. | = nouvelle phrase. */
@@ -131,22 +139,39 @@ const SAPIN='C4:.5 F4:.75 F4:.25 F4:1.5 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A
 const CLAIR='C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4', TABAC='C4 D4 E4 C4 D4:2 D4 E4 F4:2 F4:2 E4:2 E4:2 | C4 D4 E4 C4 D4:2 D4 E4 F4:2 G4:2 C4:4';
 const AVI='C4 C4 C4:2 D4 D4 D4:2 E4 F4 G4 C4';
 const MONDE='E4:1.5 G4:.5 G4:2 E4:1.5 D4:.5 C4:2 D4 E4 G4:1.5 E4:.5 D4:4 | E4:1.5 G4:.5 G4:2 E4:1.5 D4:.5 C4:2 D4 E4 D4:1.5 C4:.5 C4:4';
+const EL1='E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 ',ELA=EL1+'E4:.5 G#4:.5 B4:.5 C5 r:.5 E4:.5',ELB=EL1+'E4:.5 C5:.5 B4:.5 ';
+const x=(t,n)=>Array(n).fill(t).join(' '),mi=(t,d)=>t.split(' ').map(k=>k+':'+d).join(' ');   // répéter / même durée partout
+const GRIEG=mi('B3 C#4 D4 E4 F#4 D4','.5')+' F#4 F4:.5 C#4:.5 F4 E4:.5 C4:.5 E4 '+mi('B3 C#4 D4 E4 F#4 D4 F#4 B4 A4 F#4 D4 F#4','.5')+' A4:2',CYGNE='F#5:2 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:1.5 D5:.5 F#5:1.5 D5:.5 F#5:1.5 B4:.5 D5:.5 B4:.5 G4:.5 D5:.5 ';
+const GYM='r F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 ',VERT='D5:2 B4 G4:1.5 A4:.5 B4 ',VERT2='C5:2 D5 E5:1.5 F5:.5 E5 '+VERT;
+const RAG='D4:.5 D#4:.5 E4:.5 C5 E4:.5 C5 E4:.5 ',RAG1=RAG+'C5:3 C5:.5 D5:.5 D#5:.5 E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:2 r';
+const TURC=mi('B4 A4 G#4 A4','.5')+' C5 r '+mi('D5 C5 B4 C5','.5')+' E5 r '+mi('F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5','.5')+' C6:2 A5 C6 | B5 A5 G5 A5 B5 A5 G5 A5 B5 A5 G5 F#5 E5:2';
+const VOL=mi('E5 D#5 D5 C#5 D5 C#5 C5 B4 C5 C#5 D5 D#5 E5 D#5 D5 C#5','.5'),PRIN='C4 E4 E4 E4 D4:.5 C4:.5 G4:3 G4:.5 F4:.5 E4 E4 E4 D4:.5 C4:.5 G4:3 G4:.5 F4:.5 E4 F4:.5 G4:.5 F4 E4 D4:3';
 const MORCEAUX=[
- {id:'anniv',t:'Joyeux anniversaire',niv:'Facile',bpm:100,n:'C4:.75 C4:.25 D4 C4 F4 E4:2 | C4:.75 C4:.25 D4 C4 G4 F4:2 | C4:.75 C4:.25 C5 A4 F4 E4 D4 | A#4:.75 A#4:.25 A4 F4 G4 F4:2'},
- {id:'clair',t:'Au clair de la lune',niv:'Facile',bpm:112,n:CLAIR+' | '+CLAIR+' | D4 D4 D4 D4 A3:2 A3:2 D4 C4 B3 A3 G3:4 | '+CLAIR},
- {id:'joie',t:'Hymne à la joie',niv:'Facile',bpm:112,n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 | E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 | D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G4:2 | E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2'},
- {id:'maman',t:'Ah ! vous dirai-je, maman',niv:'Facile',bpm:104,n:A+' | '+B+' '+B+' | '+A},
- {id:'tabac',t:"J'ai du bon tabac",niv:'Facile',bpm:138,n:TABAC+' | G4:2 G4 F4 E4:2 D4 E4 F4:2 G4:2 D4:4 | G4:2 G4 F4 E4:2 D4 E4 F4:2 G4:2 D4:4 | '+TABAC},
- {id:'jacques',t:'Frère Jacques',niv:'Facile',bpm:108,n:'C4 D4 E4 C4 C4 D4 E4 C4 | E4 F4 G4:2 E4 F4 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 G3 C4:2 C4 G3 C4:2'},
- {id:'vent',t:'Vive le vent (refrain)',niv:'Facile',bpm:138,n:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 | F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2 | E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 | F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4'},
- {id:'saints',t:'When the Saints',niv:'Facile',bpm:138,n:'C4 E4 F4 G4:4 r C4 E4 F4 G4:4 | r C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4 | r E4 E4 D4 C4:3 C4 E4:2 G4 G4 F4:4 | r:2 E4 F4 G4:2 E4:2 C4:2 D4:2 C4:4'},
- {id:'avignon',t:"Sur le pont d'Avignon",niv:'Moyen',bpm:116,n:AVI+' B3 C4 D4 G3 | '+AVI+' D4 B3 C4:2'},
- {id:'monde',t:'Symphonie du Nouveau Monde',niv:'Moyen',bpm:72,n:MONDE+' | A4:1.5 C5:.5 C5:2 B4 G4 A4:2 A4 C5 B4 G4 A4:4 | '+MONDE},
- {id:'grace',t:'Amazing Grace',niv:'Moyen',bpm:84,n:'C4 F4:2 A4:.5 F4:.5 A4:2 G4 F4:2 D4 C4:2 | C4 F4:2 A4:.5 F4:.5 A4:2 G4 C5:5 | A4 C5:2 A4:.5 F4:.5 A4:2 G4 F4:2 D4 C4:2 | C4 F4:2 A4:.5 F4:.5 A4:2 G4 F4:5'},
- {id:'sapin',t:'Mon beau sapin',niv:'Moyen',bpm:88,n:SAPIN+' | '+SAPIN+' | C5:.5 C5:.5 A4:.5 D5:1.5 C5:.5 C5:.5 A#4:.5 A#4:1.5 A#4:.5 A#4:.5 G4:.5 C5:1.5 A#4:.5 A#4:.5 A4:.5 A4:1.5 | '+SAPIN},
- {id:'wish',t:'We Wish You a Merry Christmas',niv:'Moyen',bpm:132,n:'C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 A4 A4:.5 A#4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2 | C4 F4 F4 F4 E4:2 E4 F4 E4 D4 C4:2 | G4 A4 G4 F4 C5 C4 C4:.5 C4:.5 D4 G4 E4 F4:2'},
- {id:'canon',t:'Canon de Pachelbel',niv:'Moyen',bpm:84,n:'E5:2 D5:2 C5:2 B4:2 A4:2 G4:2 A4:2 B4:2 | C5:2 B4:2 A4:2 G4:2 F4:2 E4:2 F4:2 D4:2 | C4 E4 G4 F4 E4 C4 E4 D4 C4 E4 G4 A4 F4 A4 G4 F4 C4:4'},
- {id:'elise',t:'Lettre à Élise (début)',niv:'Corsé',bpm:126,n:'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 E4:.5 G#4:.5 B4:.5 C5 r:.5 E4:.5 | E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 E4:.5 C5:.5 B4:.5 A4:2'}
+ {id:'anniv',t:'Joyeux anniversaire',niv:2,bpm:100,n:'C4:.75 C4:.25 D4 C4 F4 E4:2 | C4:.75 C4:.25 D4 C4 G4 F4:2 | C4:.75 C4:.25 C5 A4 F4 E4 D4 | A#4:.75 A#4:.25 A4 F4 G4 F4:2'},
+ {id:'clair',t:'Au clair de la lune',niv:1,bpm:112,n:CLAIR+' | '+CLAIR+' | D4 D4 D4 D4 A3:2 A3:2 D4 C4 B3 A3 G3:4 | '+CLAIR},
+ {id:'joie',t:'Hymne à la joie',niv:1,bpm:112,n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 | E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2 | D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G4:2 | E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2'},
+ {id:'maman',t:'Ah ! vous dirai-je, maman',niv:1,bpm:104,n:A+' | '+B+' '+B+' | '+A},
+ {id:'tabac',t:"J'ai du bon tabac",niv:2,bpm:138,n:TABAC+' | G4:2 G4 F4 E4:2 D4 E4 F4:2 G4:2 D4:4 | G4:2 G4 F4 E4:2 D4 E4 F4:2 G4:2 D4:4 | '+TABAC},
+ {id:'jacques',t:'Frère Jacques',niv:2,bpm:108,n:'C4 D4 E4 C4 C4 D4 E4 C4 | E4 F4 G4:2 E4 F4 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 G3 C4:2 C4 G3 C4:2'},
+ {id:'vent',t:'Vive le vent (refrain)',niv:2,bpm:138,n:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 | F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 E4 D4 D4 E4 D4:2 G4:2 | E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:.5 E4:4 | F4 F4 F4:1.5 F4:.5 F4 E4 E4 E4:.5 E4:.5 G4 G4 F4 D4 C4:4'},
+ {id:'saints',t:'When the Saints',niv:2,bpm:138,n:'C4 E4 F4 G4:4 r C4 E4 F4 G4:4 | r C4 E4 F4 G4:2 E4:2 C4:2 E4:2 D4:4 | r E4 E4 D4 C4:3 C4 E4:2 G4 G4 F4:4 | r:2 E4 F4 G4:2 E4:2 C4:2 D4:2 C4:4'},
+ {id:'avignon',t:"Sur le pont d'Avignon",niv:2,bpm:116,n:AVI+' B3 C4 D4 G3 | '+AVI+' D4 B3 C4:2'},
+ {id:'monde',t:'Symphonie du Nouveau Monde',niv:3,bpm:72,n:MONDE+' | A4:1.5 C5:.5 C5:2 B4 G4 A4:2 A4 C5 B4 G4 A4:4 | '+MONDE},
+ {id:'grace',t:'Amazing Grace',niv:3,bpm:84,n:'C4 F4:2 A4:.5 F4:.5 A4:2 G4 F4:2 D4 C4:2 | C4 F4:2 A4:.5 F4:.5 A4:2 G4 C5:5 | A4 C5:2 A4:.5 F4:.5 A4:2 G4 F4:2 D4 C4:2 | C4 F4:2 A4:.5 F4:.5 A4:2 G4 F4:5'},
+ {id:'sapin',t:'Mon beau sapin',niv:3,bpm:88,n:SAPIN+' | '+SAPIN+' | C5:.5 C5:.5 A4:.5 D5:1.5 C5:.5 C5:.5 A#4:.5 A#4:1.5 A#4:.5 A#4:.5 G4:.5 C5:1.5 A#4:.5 A#4:.5 A4:.5 A4:1.5 | '+SAPIN},
+ {id:'wish',t:'We Wish You a Merry Christmas',niv:4,bpm:132,n:'C4 F4 F4:.5 G4:.5 F4:.5 E4:.5 D4 D4 D4 G4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 A4 A4:.5 A#4:.5 A4:.5 G4:.5 F4 D4 C4:.5 C4:.5 D4 G4 E4 F4:2 | C4 F4 F4 F4 E4:2 E4 F4 E4 D4 C4:2 | G4 A4 G4 F4 C5 C4 C4:.5 C4:.5 D4 G4 E4 F4:2'},
+ {id:'canon',t:'Canon de Pachelbel',niv:3,bpm:84,n:'E5:2 D5:2 C5:2 B4:2 A4:2 G4:2 A4:2 B4:2 | C5:2 B4:2 A4:2 G4:2 F4:2 E4:2 F4:2 D4:2 | C4 E4 G4 F4 E4 C4 E4 D4 C4 E4 G4 A4 F4 A4 G4 F4 C4:4'},
+ {id:'elise',t:'Lettre à Élise (début)',niv:5,bpm:126,n:'E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 E4:.5 G#4:.5 B4:.5 C5 r:.5 E4:.5 | E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 E4:.5 C5:.5 B4:.5 A4:2'},
+ {id:'gymno',t:'Gymnopédie n° 1 (début)',niv:4,bpm:76,n:GYM+'F#4:12 | '+GYM+'F#4:6'},
+ {id:'printemps',t:'Le Printemps, Vivaldi (début)',niv:4,bpm:180,n:PRIN+' | '+PRIN},
+ {id:'cygnes',t:'Le Lac des cygnes',niv:5,bpm:88,n:CYGNE+'B4:2.5 E5:.5 D5:.5 C#5:.5 | '+CYGNE+'B4:4'},
+ {id:'lune',t:'Sonate au clair de lune (début)',niv:5,bpm:82,n:mi(x('G#3 C#4 E4',8),'.5')+' | '+mi('A3 C#4 E4 A3 C#4 E4 A3 D4 F#4 A3 D4 F#4 G#3 C4 F#4 G#3 C#4 E4 G#3 C#4 D#4 F#3 C4 D#4','.5')+' | '+mi('E3 G#3 C#4 '+x('G#3 C#4 E4',3),'.5')+' C#4:2'},
+ {id:'roi',t:"Dans l'antre du roi de la montagne",niv:6,bpm:126,n:GRIEG+' | '+mi('F#4 G#4 A#4 B4 C#5 A#4','.5')+' C#5 D5:.5 A#4:.5 D5 C#5:.5 A#4:.5 C#5 '+mi('F#4 G#4 A#4 B4 C#5 A#4','.5')+' C#5 D5:.5 A#4:.5 D5 C#5:2 | '+GRIEG},
+ {id:'manches',t:'Greensleeves',niv:6,bpm:132,n:'A4 '+VERT2+'C5:2 A4 A4:1.5 G#4:.5 A4 B4:2 G#4 E4:2 | A4 '+VERT2+'C5:1.5 B4:.5 A4 G#4:1.5 F#4:.5 G#4 A4:5 | G5:3 G5:1.5 F5:.5 E5 '+VERT+'C5:2 A4 A4:1.5 G#4:.5 A4 B4:2 G#4 E4:3 | G5:3 G5:1.5 F5:.5 E5 '+VERT+'C5:1.5 B4:.5 A4 G#4:1.5 F#4:.5 G#4 A4:6'},
+ {id:'elise2',t:'Lettre à Élise (thème complet)',niv:7,bpm:132,n:ELA+' | '+ELB+'A4:1.5 | B4:.5 C5:.5 D5:.5 E5:1.5 G4:.5 F5:.5 E5:.5 D5:1.5 F4:.5 E5:.5 D5:.5 C5:1.5 E4:.5 D5:.5 C5:.5 B4 r:.5 E4:.5 E5:.5 E4:.5 | '+ELA+' | '+ELB+'A4:2'},
+ {id:'ragtime',t:'The Entertainer',niv:8,bpm:132,n:RAG1+' | '+RAG+'C5:3.5 A4:.5 G4:.5 F#4:.5 A4:.5 C5:.5 E5 D5:.5 C5:.5 A4:.5 D5:2 r | '+RAG1+' | C5:.5 D5:.5 '+x('E5:.5 C5:.5 D5:.5 E5 C5:.5 D5:.5 C5:.5',2)+' E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:3'},
+ {id:'turque',t:'Marche turque (début)',niv:9,bpm:236,n:TURC+' | '+TURC},
+ {id:'bourdon',t:'Le Vol du bourdon (thème)',niv:10,bpm:150,n:VOL+' '+VOL+' | '+x(mi('E5 D#5 D5 C#5 C5 F5 E5 D#5 E5 D#5 D5 C#5 C5 C#5 D5 D#5','.5'),2)+' | '+VOL+' E5:2'}
 ];
 /* ---------- LES ACCORDS (main gauche) ----------
    accord:durée. m = mineur, 7 = septième, r = rien. Mêmes phrases que la mélodie. */
@@ -166,9 +191,19 @@ const ACCORDS={
  sapin:ASAPIN+' | '+ASAPIN+' | r:.5 F:3 Gm:3 C7:3 F:2.5 | '+ASAPIN,
  wish:'r F:3 A#:3 G7:3 C:2 | C7:1 A7:3 Dm:3 A#:1 C7:2 F:2 | C7:1 F:3 C:3 G7:3 C:2 | C7:1 F:3 C7:3 A#:1 C7:2 F:2',
  canon:ACANON+' | '+ACANON+' | '+ACANON+' C:4',
- elise:'r:4 Am:3 E:3 Am:2 | r:4 Am:3 E:3 Am:2'
+ elise:'r:4 Am:3 E:3 Am:2 | r:4 Am:3 E:3 Am:2',
+ gymno:x('GM7:3 DM7:3',4)+' | '+x('GM7:3 DM7:3',3),
+ printemps:x('r C:4 C:4 C:4 C:4 C:2 F:1 C:1 G:3',2).replace('G:3 r','G:3 | r'),
+ cygnes:'Bm:4 Bm:4 Bm:2 G:2 Bm:4 | Bm:4 Bm:4 Bm:2 G:2 Bm:4',
+ lune:'C#m:6 C#m:6 | A:3 D:3 G#7:1.5 C#m:1.5 G#7:3 | C#m:6 C#m:2',
+ roi:'Bm:4 C#:2 C:2 Bm:4 D:4 | F#:4 F#:4 F#:4 F#:4 | Bm:4 C#:2 C:2 Bm:4 D:4',
+ manches:'r Am:6 G:6 Am:6 E:5 | r Am:6 G:6 Am:3 E:3 Am:5 | C:6 G:6 Am:6 E:6 | C:6 G:6 Am:3 E:3 Am:6',
+ elise2:'r:4 Am:3 E:3 Am:2 | r:4 Am:3 E:3 Am:1.5 | r:1.5 C:3 G7:3 Am:3 E:3 | r:4 Am:3 E:3 Am:2 | r:4 Am:3 E:3 Am:2',
+ ragtime:'r C:2 C7:2 F:2 C:2 C:2 G7:2 C:3 | r C:2 C7:2 F:2 C:2 D7:4 G7:3 | r C:2 C7:2 F:2 C:2 C:2 G7:2 C:3 | r C:4 C7:4 C:2 G7:2 C:3',
+ turque:x('r:2 Am:4 Am:4 Am:4 Am:4 | Em:4 Em:4 Em:2 B7:2 Em:2',2).replace('Em:2 r','Em:2 | r'),
+ bourdon:'Am:4 Am:4 Am:4 Am:4 | Am:2 F:2 Am:4 Am:2 F:2 Am:4 | Am:4 Am:4 Am:2'
 };
-const FORME={'':[0,4,7],m:[0,3,7],7:[0,4,10,7]};   // du plus important au moins important
+const FORME={'':[0,4,7],m:[0,3,7],7:[0,4,10,7],M7:[0,4,11,7]};   // du plus important au moins important
 const LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const NOM=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
 const NOIR=[0,1,0,1,0,0,1,0,1,0,1,0], RANG=[0,0,1,1,2,3,3,4,4,5,5,6], DEC=[0,-.08,0,.08,0,0,-.12,0,0,0,.12,0];
@@ -186,17 +221,31 @@ for(const s of MORCEAUX){
   for(const k of ACCORDS[s.id].split(/\s+/)){
     if(k==='|'){s.accPhr.push(t);continue}
     const [a,d]=k.split(':'),du=d?+d:1;
-    if(a!=='r'){const x=a.match(/^([A-G])(#?)(m|7)?$/);s.acc.push({t,d:du,f:LET[x[1]]+(x[2]?1:0),q:x[3]||''})}
+    if(a!=='r'){const x=a.match(/^([A-G])(#?)(M7|m|7)?$/);s.acc.push({t,d:du,f:LET[x[1]]+(x[2]?1:0),q:x[3]||''})}
     t+=du;
   }
   s.accFin=t;
 }
-const nomAcc=(a,d)=>NOM[pcOf(a.f+d)]+(a.q==='m'?' mineur':a.q?' 7':'');
+const nomAcc=(a,d)=>NOM[pcOf(a.f+d)]+(a.q==='m'?' mineur':a.q==='M7'?' maj 7':a.q?' 7':'');
 
 /* ---------- MÉMOIRE ---------- */
 const lire=(k,d)=>{try{const v=localStorage.getItem('pluie.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const ecrire=(k,v)=>{try{localStorage.setItem('pluie.'+k,JSON.stringify(v))}catch(e){}};
 const $=id=>document.getElementById(id);
+
+/* ---------- MES MORCEAUX : enregistrés dans l'atelier, gardés sur l'appareil ---------- */
+const lirePerso=()=>lire('perso',[]);
+function niveau(ns,fin){                             // note de 1 à 10 : vitesse, sauts, touches noires
+  if(ns.length<2)return 1;let saut=0,no=0;ns.forEach((n,i)=>{if(i)saut+=Math.abs(n.m-ns[i-1].m);if(NOIR[pcOf(n.m)])no++});
+  return Math.max(1,Math.min(10,Math.round(ns.length/Math.max(1,fin/2)*1.6+saut/ns.length*.35+no/ns.length*3)));
+}
+function monte(o){                                   // 1 temps = une demi-seconde (120 à la minute)
+  const notes=o.n.map(([t,d,m])=>({t:t*2,d:d*2,m,p:0})),fin=Math.max(...notes.map(n=>n.t+n.d)),pas=Math.max(16,fin/16),phr=[0];
+  for(const n of notes){if(n.t-phr[phr.length-1]>=pas)phr.push(n.t);n.p=phr.length-1}
+  return{id:o.id,t:o.t,bpm:120,notes,phr,fin,acc:[],accPhr:[0],niv:niveau(notes,fin),perso:true};
+}
+let PERSO=[];const chargePerso=()=>{PERSO=lirePerso().filter(o=>o&&Array.isArray(o.n)&&o.n.length).map(monte)};
+const cherche=id=>MORCEAUX.find(x=>x.id===id)||PERSO.find(x=>x.id===id);
 
 /* ---------- CALIBRAGE : l = bord gauche du Do, w = largeur d'une touche blanche ---------- */
 let W=innerWidth,H=innerHeight,cals=lire('cal',{}),cal;
@@ -216,7 +265,7 @@ function touche(m){                                  // position d'une note à l
 const visible=m=>{const k=touche(m),c=k.x+k.w/2;return c>=0&&c<=W};
 function transpose(s){                               // garde l'air, cherche la place qui tient à l'écran
   let best=null;
-  for(let d=-24;d<=24;d++){
+  for(let d=-36;d<=36;d++){
     let out=0,no=0;for(const n of s.notes){if(!visible(n.m+d))out++;if(NOIR[pcOf(n.m+d)])no++}
     const sc=out*1000+no*10+Math.abs(d)*.1;if(!best||sc<best.sc)best={sc,d,out,no};
   }
@@ -243,18 +292,22 @@ function hauteur(b,sr){                              // méthode YIN, de 90 à 1
   if(best<0)return 0;
   const a=d[best-1],c=d[best],e=d[best+1],z=a-2*c+e;return sr/(best+(z?.5*(a-e)/z:0));
 }
-async function micOn(){
+async function prendMicro(){
   audio();
   try{
     if(!navigator.mediaDevices)throw 0;
     mic.flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(e){dire(e&&e.name==='NotFoundError'?'Aucun micro trouvé.':"Micro bloqué ici. Ouvre la page dans Safari et autorise le micro, ou touche l'écran après chaque note.",6000);return}
+  }catch(e){dire(e&&e.name==='NotFoundError'?'Aucun micro trouvé.':"Micro bloqué ici. Ouvre la page dans Safari et autorise le micro, ou touche l'écran après chaque note.",6000);return false}
   audio();
   mic.an=ac.createAnalyser();mic.an.fftSize=4096;mic.an2=ac.createAnalyser();mic.an2.fftSize=8192;mic.an2.smoothingTimeConstant=0;mic.spec=new Float32Array(4096);mic.buf=new Float32Array(4096);
-  mic.src=ac.createMediaStreamSource(mic.flux);mic.src.connect(mic.an);mic.src.connect(mic.an2);
+  mic.src=ac.createMediaStreamSource(mic.flux);mic.src.connect(mic.an);mic.src.connect(mic.an2);return true;
+}
+async function micOn(){
+  if(!await prendMicro())return;
   Object.assign(mic,{on:true,ref:null,hist:[],onset:0,last:0,lastPc:null,cand:null,nb:0});
   opt.att=true;majBarre();
 }
+const lacheMicro=()=>{if(mic.flux)mic.flux.getTracks().forEach(t=>t.stop());if(mic.src)mic.src.disconnect();mic.flux=null;mic.src=null};
 function micOff(){if(mic.flux)mic.flux.getTracks().forEach(t=>t.stop());if(mic.src)mic.src.disconnect();mic.on=false;mic.flux=null;majBarre()}
 function presente(m){                                 // la note m sonne-t-elle, même au milieu d'un accord ?
   const f=261.626*2**((mic.ref+100*(m-60))/1200),b=ac.sampleRate/8192,S=mic.spec;
@@ -297,7 +350,7 @@ let ecran='accueil',apres=null,msg=null;
 function dire(t,ms){msg={t,f:performance.now()+ms}}
 function montre(e){
   ecran=e;$('accueil').hidden=e!=='accueil';$('scene').hidden=e==='accueil';
-  $('barre').hidden=e!=='jeu';$('barG').hidden=e!=='gauche';$('cal').hidden=e!=='cal';$('fin').hidden=true;
+  $('barre').hidden=e!=='jeu';$('barG').hidden=e!=='gauche';$('barA').hidden=e!=='atelier';$('cal').hidden=e!=='cal';$('fin').hidden=true;
   document.body.classList.toggle('fixe',e!=='accueil');
   if(e==='accueil'){scrollTo(0,0);dessineListe()}
   if(e==='accueil')gauche=false;
@@ -309,7 +362,7 @@ function sonAccords(t){                              // l'iPad joue aussi les ac
   for(let a;(a=jeu.s.acc[jeu.ci])&&a.t<=t+1e-6;jeu.ci++)if(lien.nb&&opt.son&&!mic.on)for(const k of FORME[a.q])joueSon(48+pcOf(a.f+jeu.tr.d)+k,a.d*60/jeu.s.bpm/(opt.vit/100),.38);
 }
 function ouvre(id,pos){
-  const s=MORCEAUX.find(x=>x.id===id);if(!s)return montre('accueil');
+  const s=cherche(id);if(!s)return montre('accueil');
   audio();
   if(!cals[kCal()]){apres=id;return montre('cal')}
   jeu.s=s;prepare();$('titre').textContent=s.t;
@@ -432,7 +485,7 @@ async function relie(){
   });
   R.on('etat',m=>{
     const d=m.data;if(!gauche||m.sameTab||!d||typeof d!=='object'||![d.d,d.pos,d.v,d.T,d.lim].every(Number.isFinite))return;
-    const s=MORCEAUX.find(x=>x.id===d.id);if(!s)return;
+    const s=MORCEAUX.find(x=>x.id===d.id);if(!s){g.e=null;g.s=null;g.perso=performance.now();return}
     if(m.peer!==g.de){g.de=m.peer;g.dec=null;g.rtt=1e9;g.ping=0}
     if(g.e&&m.peer===g.de&&d.T<g.e.T)return;                  // message arrivé en retard
     if(!!d.n3!==g.nb3&&performance.now()-(g.clicNb||0)>1500)regleNb(!!d.n3);
@@ -480,7 +533,7 @@ function taille(){
   W=innerWidth;H=innerHeight;chargeCal();
   const r=Math.min(3,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
   if(ecran==='cal')texteCal();
-  const bar=ecran==='cal'?$('cal'):ecran==='gauche'?$('barG'):$('barre');yHaut=bar.offsetHeight||0;bas0=Math.max(0,$('sab').offsetHeight-8);yLigne=H-bas0-Math.max(H<430?64:84,Math.min(150,H*.19));
+  const bar=ecran==='cal'?$('cal'):ecran==='gauche'?$('barG'):ecran==='atelier'?$('barA'):$('barre');yHaut=bar.offsetHeight||0;bas0=Math.max(0,$('sab').offsetHeight-8);yLigne=H-bas0-Math.max(H<430?64:84,Math.min(150,H*.19));
   $('info').style.top=yHaut+12+'px';
 }
 function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
@@ -581,10 +634,150 @@ function mini(s){
   const ms=s.notes.map(n=>n.m),lo=Math.min(...ms),hi=Math.max(...ms),e=Math.min(s.fin,24);
   return `<svg viewBox="0 0 240 42" preserveAspectRatio="none" aria-hidden="true">${s.notes.filter(n=>n.t<e).map(n=>`<rect x="${(n.t/e*240).toFixed(1)}" y="${((hi-n.m)/(hi-lo)*34).toFixed(1)}" width="${Math.max(2,Math.min(n.d,e-n.t)/e*240-2).toFixed(1)}" height="8" rx="2" fill="${NOIR[pcOf(n.m)]?'#b01f2b':'#17110f'}"/>`).join('')}</svg>`;
 }
-function dessineListe(){
-  $('liste').innerHTML=MORCEAUX.map(s=>{const t=transpose(s);
-    return `<button data-id="${s.id}"><b>${s.t}</b><small>${s.niv}, ${t.no?'avec touches noires':'touches blanches seulement'}${cals[kCal()]&&t.out?`, ${t.out} note${t.out>1?'s':''} hors écran`:''}</small>${mini(s)}</button>`}).join('');
+const sur=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function fiche(s){
+  const t=transpose(s);
+  return `<button data-id="${sur(s.id)}"><b>${sur(s.t)}</b><span class="nv" style="--n:${s.niv}"><i></i>${s.niv}/10</span><small>${t.no?'Avec touches noires':'Touches blanches seulement'}${cals[kCal()]&&t.out?`, ${t.out} note${t.out>1?'s':''} hors écran`:''}</small>${mini(s)}</button>`;
 }
+function dessineListe(){
+  const tri=MORCEAUX.slice().sort((a,b)=>a.niv-b.niv),bloc=(t,l)=>l.length?`<h2>${t}</h2>${l.join('')}`:'';
+  $('liste').innerHTML=bloc('Mes morceaux',PERSO.map(s=>`<div class="mien">${fiche(s)}<button data-ed="${sur(s.id)}">Modifier</button></div>`))
+    +bloc('Facile',tri.filter(s=>s.niv<4).map(fiche))+bloc('Moyen',tri.filter(s=>s.niv>3&&s.niv<7).map(fiche))+bloc('Difficile',tri.filter(s=>s.niv>6).map(fiche));
+}
+
+/* ---------- ATELIER : créer un morceau au micro, au doigt ou depuis un fichier MIDI ---------- */
+const at={n:[],sel:-1,mode:null,fr:[],deb:null,base:0,vue:0,joue:null,id:null,tap:new Map(),pistes:[],ip:0,vus:[]};
+const atFin=()=>at.n.reduce((v,n)=>Math.max(v,n.t+n.d),0);
+function atOuvre(id){
+  const o=lirePerso().find(x=>x.id===id);audio();
+  Object.assign(at,{n:o?o.n.map(([t,d,m])=>({t,d,m})):[],sel:-1,mode:null,vue:0,joue:null,id:o?o.id:null,pistes:[],ip:0});
+  $('aNom').value=o?o.t:'';$('aSuppr').hidden=!o;$('aSuppr').textContent='Supprimer le morceau';montre('atelier');atBarre();
+}
+function atBarre(){
+  $('aMic').textContent=at.mode==='micro'?'Stop':'Chanter ou jouer';$('aDoigt').textContent=at.mode==='doigt'?'Stop':'Taper les touches';$('aJoue').textContent=at.joue!=null?'Stop':'Écouter';
+  $('aMic').setAttribute('aria-pressed',at.mode==='micro');$('aDoigt').setAttribute('aria-pressed',at.mode==='doigt');
+  $('aPiste').hidden=at.pistes.length<2;$('aSel').hidden=at.sel<0||!!at.mode;$('aVide').hidden=!at.n.length;taille();
+}
+function atStop(){
+  const m=at.mode;at.mode=null;at.joue=null;at.tap.clear();
+  if(m==='micro'){lacheMicro();const l=segmente(at.fr);if(!l.length)dire("Je n'ai pas reconnu de note. Rapproche-toi du micro.",3500);atAjoute(l);if(l.length)dire(l.length+' notes. Touche une note pour la corriger.',3500)}
+  atBarre();
+}
+function atAjoute(l){if(l.length){const t0=l[0].t;at.n.push(...l.map(n=>({...n,t:n.t-t0+at.base})));at.vue=Math.max(0,at.base-1)}}
+const atBase=()=>{at.base=at.n.length?atFin()+.3:0};   // on ajoute à la suite, phrase par phrase
+function capte(now){
+  mic.an.getFloatTimeDomainData(mic.buf);const b=mic.buf;let s=0;for(let i=b.length-1024;i<b.length;i++)s+=b[i]*b[i];
+  const v=Math.sqrt(s/1024),f=v>.005?hauteur(b,ac.sampleRate):0;
+  if(at.deb==null){if(!f)return;at.deb=now}
+  const t=(now-at.deb)/1000;at.fr.push({t,v,c:f?1200*Math.log2(f/261.626):null});if(t>180)atStop();
+}
+function segmente(fr){                               // suite de hauteurs -> notes propres, calées sur la justesse du piano ou de la voix
+  const ok=fr.filter(f=>f.c!=null);if(ok.length<4)return[];
+  let a=0,b=0;for(const f of ok){a+=Math.cos(f.c*Math.PI/50);b+=Math.sin(f.c*Math.PI/50)}
+  const dec=Math.atan2(b,a)*50/Math.PI,brut=fr.map(f=>f.c==null?null:Math.round((f.c-dec)/100));
+  const h=brut.map((_,i)=>{const l=brut.slice(Math.max(0,i-3),i+4).filter(x=>x!=null).sort((x,y)=>x-y);return brut[i]==null||!l.length?null:l[l.length>>1]});
+  const out=[];let n=null,vide=null;
+  const ferme=t=>{if(n){n.d=t-n.t;if(n.d>=.09)out.push(n);n=null}};
+  h.forEach((x,i)=>{
+    const f=fr[i];
+    if(x==null){if(n){if(vide==null)vide=f.t;if(f.t-vide>.12)ferme(vide)}return}
+    vide=null;const mn=Math.min(...fr.slice(Math.max(0,i-8),i+1).map(z=>z.v)),coup=n&&f.t-n.t>.14&&f.t-n.a>.14&&f.v>mn*1.7&&f.v>.012;
+    if(coup)n.a=f.t;
+    if(!n||n.s!==x||coup){ferme(f.t);n={t:f.t,s:x,a:f.t}}
+  });
+  ferme(fr[fr.length-1].t);
+  const l=[];for(const k of out){const p=l[l.length-1];if(p&&k.t-(p.t+p.d)<.15)p.d=k.t-p.t;l.push({t:k.t,d:k.d,m:60+k.s})}
+  return l;
+}
+function lisMidi(buf){                               // renvoie les pistes du fichier, la mélodie la plus probable d'abord
+  const d=new DataView(buf);let p=0;const u8=()=>d.getUint8(p++),mot4=()=>String.fromCharCode(u8(),u8(),u8(),u8()),v=()=>{let x=0,c;do{c=u8();x=x<<7|c&127}while(c&128);return x};
+  if(mot4()!=='MThd')throw 0;const lg=d.getUint32(p);p+=4;const nb=d.getUint16(p+2),div=d.getInt16(p+4);p+=lg;if(div<=0)throw 0;
+  const tempo=[[0,500000]],pi={};
+  for(let k=0;k<nb&&p<d.byteLength-8;k++){
+    const id=mot4(),fin=d.getUint32(p)+p+4;p+=4;if(id!=='MTrk'){p=fin;continue}
+    let t=0,st=0;const on={};
+    while(p<fin){
+      t+=v();let c=d.getUint8(p);if(c&128){p++;if(c<240)st=c}else c=st;
+      if(c===255){const ty=u8(),l=v();if(ty===81)tempo.push([t,d.getUint8(p)<<16|d.getUint16(p+1)]);p+=l}
+      else if(c>=240)p+=v();
+      else{const h=c>>4,a=u8(),b=h===12||h===13?0:u8(),cle=k+'-'+(c&15);
+        if(h===9&&b){(on[(c&15)*128+a]=on[(c&15)*128+a]||[]).push(t)}
+        else if(h===8||h===9){const q=on[(c&15)*128+a],z=q&&q.shift();if(z!=null&&(c&15)!==9)(pi[cle]=pi[cle]||[]).push({a:z,b:t,m:a})}}
+    }
+    p=fin;
+  }
+  tempo.sort((a,b)=>a[0]-b[0]);
+  const sec=t=>{let s=0,l=0,u=500000;for(const [a,x] of tempo){if(a>=t)break;s+=(a-l)*u/div;l=a;u=x}return(s+(t-l)*u/div)/1e6};
+  return Object.values(pi).map(l=>{
+    l.sort((x,y)=>x.a-y.a||y.m-x.m);const o=[];
+    for(const n of l){const t=sec(n.a),e=sec(n.b),q=o[o.length-1];if(q){if(t-q.t<.04)continue;if(n.m<q.m&&t<q.t+q.d-.05)continue;q.d=Math.min(q.d,t-q.t)}o.push({t,d:Math.max(.08,e-t),m:n.m})}
+    const t0=o[0].t;o.forEach(n=>n.t-=t0);return o.slice(0,1500);
+  }).filter(o=>o.length>3).sort((x,y)=>note2(y)-note2(x));
+}
+const note2=o=>o.reduce((a,n)=>a+n.m,0)/o.length+Math.min(o.length,200)/12;
+function atEcran(){                                  // repères de dessin de la frise
+  const ms=at.n.map(n=>n.m),lo=ms.length?Math.min(...ms)-2:58,hi=ms.length?Math.max(...ms)+2:74,h=yLigne-yHaut-70;
+  return{x:t=>16+(t-at.vue)/(W<500?5:10)*(W-32),y:m=>yHaut+58+(hi-m)/(hi-lo)*h,h:Math.max(16,Math.min(34,h/(hi-lo)*1.6)),k:(W-32)/(W<500?5:10)};
+}
+const atDec=()=>at.n.length?transpose({notes:at.n}).d:0; // le clavier du bas montre l'air là où il sera joué
+function atelier(now){
+  if(at.mode==='micro'&&mic.flux)capte(now);
+  let tj=null;const allume=new Set(at.tap.size?[...at.tap.values()].map(n=>n.vm):[]);
+  if(at.joue!=null){
+    tj=(now-at.joue.a)/1000+at.joue.t;
+    while(at.joue.i<at.n.length&&at.n[at.joue.i].t<=tj){const n=at.n[at.joue.i++];joueSon(n.m+at.joue.d,n.d)}
+    for(const n of at.n)if(n.t<=tj&&tj<n.t+n.d)allume.add(n.m+at.joue.d);
+    if(tj>at.vue+(W<500?5:10)*.8)at.vue=tj-(W<500?5:10)*.2;if(tj>atFin()+.4){at.joue=null;atBarre()}
+  }
+  for(const n of at.tap.values())if(n.r){n.r.d=Math.max(.1,(now-n.a)/1000);at.vue=Math.max(at.vue,n.r.t+n.r.d-(W<500?5:10)*.8)}
+  cx.fillStyle=C.felt;cx.fillRect(0,0,W,H);const e=atEcran();at.vus=[];
+  for(let k=Math.ceil(at.vue);k<=at.vue+(W<500?5:10);k++){cx.fillStyle=C.felt2;cx.fillRect(e.x(k)-1,yHaut,2,yLigne-yHaut)}
+  const d=at.n.length?at.dec??0:0;
+  at.n.forEach((n,i)=>{
+    const x=e.x(n.t),w=Math.max(10,n.d*e.k-3);if(x+w<0||x>W)return;const y=e.y(n.m)-e.h/2,on=i===at.sel||(tj!=null&&n.t<=tj&&tj<n.t+n.d),no=NOIR[pcOf(n.m+d)];
+    rr(x,y,w,e.h,6);cx.fillStyle=on?C.go:no?C.ink:C.ivory;cx.fill();at.vus.push({i,x,y,w,h:e.h});
+    if(w>34)mot(NOM[pcOf(n.m+d)],x+w/2,y+e.h/2+1,Math.min(17,e.h*.62),no&&!on?C.ivory:C.ink);
+  });
+  if(tj!=null){cx.fillStyle=C.go;cx.fillRect(e.x(tj)-1.5,yHaut,3,yLigne-yHaut)}
+  if(at.mode==='micro'&&at.fr.length){const f=at.fr[at.fr.length-1];if(f.c!=null){const m=60+Math.round(f.c/100);mot(NOM[pcOf(m)],W/2,(yHaut+yLigne)/2+30,Math.min(110,H*.16),C.go)}
+    cx.fillStyle=C.go;cx.fillRect(W/2-90,yLigne-26,180*Math.min(1,f.v*8),10)}
+  clavier(allume,null);
+}
+function atRecale(){at.dec=atDec()}
+function atTouche(x,y){                              // quelle touche dessinée est sous le doigt ?
+  const [a,b]=bornes(),h=H-bas0-yLigne;
+  for(const n of[1,0])for(let m=a;m<=b;m++){const k=touche(m);if(k.n===n&&x>=k.x&&x<k.x+k.w&&(!n||y<yLigne+h*.52))return m}
+  return null;
+}
+function atAppui(e){
+  audio();const x=e.clientX,y=e.clientY;
+  if(y>=yLigne-4){
+    const vm=atTouche(x,y);if(vm==null)return;joueSon(vm,.6);const o={vm,a:performance.now()};
+    if(at.mode==='doigt'){
+      if(at.deb==null)at.deb=o.a;for(const n of at.tap.values())if(n.r){n.r.d=Math.max(.1,(o.a-n.a)/1000);n.r=null}   // une note à la fois
+      o.r={t:at.base+(o.a-at.deb)/1000,d:.1,m:vm};at.n.push(o.r);at.dec=0;
+    }
+    at.tap.set(e.pointerId,o);try{cv.setPointerCapture(e.pointerId)}catch(z){}return;
+  }
+  if(at.mode||at.joue!=null)return;
+  const v=at.vus.find(v=>x>=v.x-6&&x<=v.x+v.w+6&&y>=v.y-10&&y<=v.y+v.h+10);
+  atChoisit(v?v.i:-1);if(!v)doigts.set(e.pointerId,{f:x,v0:at.vue});
+}
+function atLache(id){const n=at.tap.get(id);if(n){if(n.r)n.r.d=Math.max(.1,(performance.now()-n.a)/1000);at.tap.delete(id)}}
+cv.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(d&&d.f!=null&&ecran==='atelier')at.vue=Math.max(0,Math.min(Math.max(0,atFin()-2),d.v0-(e.clientX-d.f)/(W-32)*(W<500?5:10)))});
+function atChoisit(i){
+  at.sel=i;if(i>=0){const n=at.n[i];joueSon(n.m+(at.dec||0),n.d);if(n.t<at.vue||n.t>at.vue+(W<500?5:10)*.9)at.vue=Math.max(0,n.t-(W<500?5:10)*.3)}atBarre();
+}
+function atGarde(){
+  const nom=$('aNom').value.trim();
+  if(!at.n.length)return dire("Il n'y a pas encore de notes.",2500);
+  if(!nom){$('aNom').focus();return dire('Donne un nom au morceau.',2500)}
+  const l=lirePerso(),t0=Math.min(...at.n.map(n=>n.t)),A=v=>Math.round(v*1000)/1000,o={id:at.id||'p'+Date.now().toString(36),t:nom,n:at.n.slice().sort((a,b)=>a.t-b.t).map(n=>[A(n.t-t0),A(n.d),n.m])},k=l.findIndex(x=>x.id===o.id);
+  if(k<0)l.unshift(o);else l[k]=o;ecrire('perso',l);
+  if(!lirePerso().some(x=>x.id===o.id&&x.n.length===o.n.length))return dire("Impossible d'enregistrer sur cet appareil.",4000);
+  chargePerso();montre('accueil');
+}
+
 { // décor : une vraie phrase de « Joyeux anniversaire » qui tombe
   let o='';const w=1200/14;
   for(let i=0;i<14;i++)o+=`<rect x="${i*w}" y="0" width="1.5" height="380" fill="#b01f2b"/>`;
@@ -598,7 +791,27 @@ function dessineListe(){
 let verrou=null;
 async function eveil(){try{if(navigator.wakeLock&&!verrou){verrou=await navigator.wakeLock.request('screen');verrou.onrelease=()=>verrou=null}}catch(e){}}
 const clic=(id,f)=>$(id).addEventListener('click',f);
-$('liste').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ouvre(b.dataset.id)});
+$('liste').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.dataset.ed?atOuvre(b.dataset.ed):ouvre(b.dataset.id)});
+clic('bAjout',()=>atOuvre(null));
+clic('aRet',()=>{if(at.mode)lacheMicro();at.mode=null;at.joue=null;at.tap.clear();montre('accueil')});
+clic('aOk',()=>{if(at.mode)atStop();atRecale();atGarde()});
+clic('aMic',async()=>{if(at.mode)return atStop(),atRecale();at.joue=null;at.sel=-1;if(!await prendMicro())return;atBase();at.fr=[];at.deb=null;at.mode='micro';atBarre()});
+clic('aDoigt',()=>{if(at.mode){atStop();atRecale();return}
+  if(at.n.length&&at.dec){at.n.forEach(n=>n.m+=at.dec);at.dec=0}                    // la suite se tape à la hauteur affichée
+  at.joue=null;at.sel=-1;atBase();at.deb=null;at.mode='doigt';atBarre()});
+clic('aJoue',()=>{if(at.mode){atStop();atRecale()}if(at.joue!=null){at.joue=null;return atBarre()}if(!at.n.length)return dire("Il n'y a pas encore de notes.",2500);
+  at.n.sort((a,b)=>a.t-b.t);atRecale();const t=at.sel>=0?at.n[at.sel].t:0;at.vue=Math.max(0,t-1);at.joue={a:performance.now()+150,t,i:at.n.findIndex(n=>n.t>=t),d:at.dec};at.sel=-1;atBarre()});
+clic('aVide',()=>{if(at.mode)atStop();at.n=[];at.sel=-1;at.vue=0;at.joue=null;at.pistes=[];atBarre()});
+const piste=()=>{at.n=at.pistes[at.ip].map(n=>({...n}));at.sel=-1;at.vue=0;at.joue=null;atRecale();atBarre();dire(`Piste ${at.ip+1} sur ${at.pistes.length} : ${at.n.length} notes. Écoute si c'est la mélodie.`,4000)};
+clic('aMidi',()=>{if(at.mode)atStop();$('aFic').click()});
+$('aFic').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{at.pistes=lisMidi(await f.arrayBuffer());if(!at.pistes.length)throw 0;at.ip=0;if(!$('aNom').value)$('aNom').value=f.name.replace(/\.midi?$/i,'').slice(0,50);piste()}catch(x){at.pistes=[];dire('Ce fichier MIDI est illisible ou vide.',4000)}});
+clic('aSuppr',()=>{if($('aSuppr').textContent!=='Sûr ? Supprimer'){$('aSuppr').textContent='Sûr ? Supprimer';return}if(at.mode)atStop();ecrire('perso',lirePerso().filter(x=>x.id!==at.id));chargePerso();montre('accueil')});
+clic('aPiste',()=>{at.ip=(at.ip+1)%at.pistes.length;piste()});
+const bouge=k=>{const n=at.n[at.sel];if(n){n.m+=k;joueSon(n.m+(at.dec||0),n.d)}};
+clic('sBas',()=>bouge(-1));clic('sHaut',()=>bouge(1));
+clic('sAv',()=>atChoisit(Math.max(0,at.sel-1)));clic('sAp',()=>atChoisit(Math.min(at.n.length-1,at.sel+1)));
+clic('sSup',()=>{at.n.splice(at.sel,1);atChoisit(Math.min(at.sel,at.n.length-1))});
 const regleNb=v=>{g.nb3=v;ecrire('nb3',v);nbG()};
 const nbG=()=>{$('gNb').textContent=g.nb3?'3 notes':'1 note'};nbG();
 const versGauche=()=>{gauche=true;g.e=null;g.s=null;apres=null;relie();montre(!place||cals[kCal()]?'gauche':'cal')};
@@ -634,15 +847,16 @@ function appui(){audio();if(jeu.pause)pause();else if(opt.att){if(!mic.on)valide
 const doigts=new Map();
 cv.addEventListener('pointerdown',e=>{
   if(ecran==='jeu')return appui();
+  if(ecran==='atelier')return atAppui(e);
   if(ecran!=='cal')return;
   const r=xb(),k=Math.abs(e.clientX-xa())<Math.abs(e.clientX-r)?'a':'b';
   doigts.set(e.pointerId,{k,d:(k==='a'?xa():r)-e.clientX});try{cv.setPointerCapture(e.pointerId)}catch(x){}
 });
 cv.addEventListener('pointermove',e=>{const d=doigts.get(e.pointerId);if(d&&ecran==='cal')regle(d.k,e.clientX+d.d)});
-for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>doigts.delete(e.pointerId));
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{doigts.delete(e.pointerId);atLache(e.pointerId)});
 addEventListener('keydown',e=>{if(ecran==='jeu'&&e.code==='Space'&&e.target===document.body){e.preventDefault();appui()}});
 addEventListener('resize',()=>{const w=W;taille();if(w!==W){if(ecran==='jeu'){prepare();if(!cals[kCal()])dire('Écran tourné : pense à recalibrer.',3500)}if(ecran==='accueil')dessineListe()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){sauve();if(ecran==='jeu'&&!jeu.fini){jeu.pause=true;majBarre()}}else if(ecran!=='accueil')eveil()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sauve();if(ecran==='jeu'&&!jeu.fini){jeu.pause=true;majBarre()}}else if(ecran!=='accueil')eveil();if(document.hidden&&at.mode){atStop();atRecale()}});
 addEventListener('pagehide',sauve);
 if(document.fullscreenEnabled){$('bFull').hidden=false;clic('bFull',()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})})}
 
@@ -660,12 +874,17 @@ function boucle(now){
   }else if(ecran==='gauche'){
     if(relance&&now>relance){relance=0;relie()}
     suitIpad(now,dt);dessineGauche();
-    const t=!lien.pret?'Connexion…':!place?'':!lien.r?(WEB?'Pas de connexion. Nouvel essai…':'Pas de liaison ici : ouvre la page avec ton compte Claude.'):!g.e?(hotes()?"Relié. Lance un morceau sur l'iPad.":"Je cherche l'iPad. Ouvre Pluie de touches dessus."):g.e.p?'En pause sur l\'iPad':g.e.f?'Terminé !':'';
+    const t=!lien.pret?'Connexion…':!place?'':!lien.r?(WEB?'Pas de connexion. Nouvel essai…':'Pas de liaison ici : ouvre la page avec ton compte Claude.'):!g.e?performance.now()-(g.perso||-1e9)<2000?"Pas d'accords pour ce morceau.":(hotes()?"Relié. Lance un morceau sur l'iPad.":"Je cherche l'iPad. Ouvre Pluie de touches dessus."):g.e.p?'En pause sur l\'iPad':g.e.f?'Terminé !':'';
+    if($('info').textContent!==t)$('info').textContent=t;$('info').hidden=!t;
+  }else if(ecran==='atelier'){
+    atelier(now);if(msg&&now>msg.f)msg=null;
+    const t=msg?msg.t:at.mode==='micro'?(at.fr.length?"J'écoute… Touche Stop quand tu as fini.":'Vas-y : une seule note à la fois, sans musique derrière.'):at.mode==='doigt'?'Tape la mélodie sur les touches du bas, au bon rythme.':at.n.length?'':'Chante, joue ou importe une mélodie : elle devient un morceau.';
     if($('info').textContent!==t)$('info').textContent=t;$('info').hidden=!t;
   }else if(ecran==='cal'){$('info').hidden=true;dessineCal()}
   requestAnimationFrame(boucle);
 }
 $('ver').textContent=VERSION;
+chargePerso();
 chargeCal();
 {const p=lire('partie',null);if(CODE_IPAD||(!WEB&&lire('gauche',false)))versGauche();else if(p&&cals[kCal()]){ouvre(p.id,p.t);jeu.pause=true;majBarre()}else montre('accueil')}
 requestAnimationFrame(boucle);
